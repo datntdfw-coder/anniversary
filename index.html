@@ -1,0 +1,3447 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>Lời Hẹn Ước Qua Muôn Kiếp</title>
+    <meta name="description" content="Câu chuyện tình yêu vượt qua muôn kiếp luân hồi">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <style>
+        :root {
+            --color-bg: #0a0a12;
+            --color-gold: #f0c855;
+            --color-warm: #e8835c;
+            --color-rose: #d94f7a;
+            --color-purple: #8b5cf6;
+            --color-blue: #3b82f6;
+            --color-cyan: #22d3ee;
+            --color-pink: #f472b6;
+            --color-text: #f0f0f5;
+            --color-text-dim: rgba(240, 240, 245, 0.55);
+            --color-text-muted: rgba(240, 240, 245, 0.25);
+            --font-display: 'Playfair Display', serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'Space Grotesk', monospace;
+            --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--color-bg);
+            color: var(--color-text);
+            cursor: pointer;
+        }
+
+        /* ========== PROGRESS BAR ========== */
+        #progress-container {
+            position: fixed;
+            top: 10px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            gap: 3px;
+            z-index: 1000;
+        }
+
+        .progress-segment {
+            flex: 1;
+            height: 2.5px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0%;
+            border-radius: 3px;
+            transition: width 0.6s var(--ease);
+        }
+
+        .progress-segment.completed .progress-fill {
+            width: 100%;
+        }
+
+        /* ========== CINEMA BARS ========== */
+        .cinema-bar {
+            position: fixed;
+            left: 0;
+            width: 100%;
+            background: #000;
+            z-index: 998;
+        }
+
+        .cinema-bar-top {
+            top: 0;
+            height: 32px;
+        }
+
+        .cinema-bar-bottom {
+            bottom: 0;
+            height: 32px;
+        }
+
+        @media(max-width:768px) {
+            .cinema-bar-top {
+                height: 22px;
+            }
+
+            .cinema-bar-bottom {
+                height: 22px;
+            }
+
+            #progress-container {
+                top: 5px;
+                left: 8px;
+                right: 8px;
+            }
+        }
+
+        /* ========== SOUND TOGGLE ========== */
+        .sound-toggle {
+            position: fixed;
+            top: 22px;
+            right: 16px;
+            z-index: 1001;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(10, 10, 18, 0.7);
+            backdrop-filter: blur(8px);
+            color: rgba(240, 240, 245, 0.6);
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .sound-toggle:hover {
+            border-color: rgba(240, 200, 85, 0.4);
+            color: var(--color-gold);
+            background: rgba(240, 200, 85, 0.08);
+        }
+
+        .sound-toggle.muted {
+            color: rgba(240, 240, 245, 0.25);
+        }
+
+        @media(max-width:768px) {
+            .sound-toggle {
+                top: 8px;
+                right: 10px;
+                width: 30px;
+                height: 30px;
+                font-size: 13px;
+            }
+        }
+
+        /* ========== TAP HINT ========== */
+        .tap-hint {
+            position: fixed;
+            bottom: 48px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .tap-hint-text {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--color-text-muted);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .tap-hint-icon {
+            width: 32px;
+            height: 32px;
+            border: 1.5px solid var(--color-text-muted);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: tapPulse 2s ease-in-out infinite;
+        }
+
+        .tap-hint-icon::after {
+            content: '';
+            width: 5px;
+            height: 5px;
+            background: var(--color-gold);
+            border-radius: 50%;
+        }
+
+        @keyframes tapPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.35;
+            }
+
+            50% {
+                transform: scale(1.12);
+                opacity: 0.75;
+            }
+        }
+
+        /* ========== TAP RIPPLE ========== */
+        .tap-ripple {
+            position: fixed;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(240, 200, 85, 0.12) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 996;
+            transform: scale(0);
+        }
+
+        /* ========== SCENE TRANSITION ========== */
+        .scene-transition {
+            position: fixed;
+            inset: 0;
+            background: #0a0a12;
+            z-index: 995;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ========== SCENE BASE ========== */
+        .scene {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .scene.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ========== AMBIENT CANVAS ========== */
+        #ambient-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* ========== VIGNETTE ========== */
+        .vignette {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.65) 100%);
+            pointer-events: none;
+            z-index: 997;
+        }
+
+        /* ========================================= */
+        /* SCENE SPECIFIC STYLES                     */
+        /* ========================================= */
+
+        /* -- INTRO -- */
+        #scene-intro {
+            background: radial-gradient(ellipse at center bottom, #1a0a2e 0%, #0a0a12 70%);
+        }
+
+        .intro-title {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: clamp(2rem, 7vw, 5.5rem);
+            text-align: center;
+            line-height: 1.15;
+            background: linear-gradient(135deg, var(--color-gold) 0%, var(--color-rose) 50%, var(--color-pink) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            opacity: 0;
+            transform: translateY(25px);
+        }
+
+        .intro-subtitle {
+            font-family: var(--font-mono);
+            font-size: clamp(0.65rem, 1.8vw, 1rem);
+            color: var(--color-text-dim);
+            text-align: center;
+            margin-top: 20px;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        /* -- HUMAN PAST -- */
+        #scene-human {
+            background: radial-gradient(ellipse at center bottom, #1a1040 0%, #0a0a12 80%);
+        }
+
+        .human-stage {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        .moon {
+            position: absolute;
+            top: 12%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fffde7 0%, #ffd54f 50%, rgba(255, 213, 79, 0) 100%);
+            box-shadow: 0 0 80px rgba(255, 213, 79, 0.4), 0 0 160px rgba(255, 213, 79, 0.2);
+            opacity: 0;
+        }
+
+        .silhouette {
+            position: absolute;
+            bottom: 18%;
+            opacity: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .sil-head {
+            width: clamp(22px, 5vw, 32px);
+            height: clamp(22px, 5vw, 32px);
+            border-radius: 50%;
+            background: rgba(220, 210, 230, 0.85);
+            margin-bottom: 4px;
+        }
+
+        .sil-body {
+            width: clamp(18px, 4vw, 26px);
+            height: clamp(40px, 10vw, 60px);
+            border-radius: 12px 12px 6px 6px;
+            background: rgba(200, 190, 220, 0.7);
+        }
+
+        .sil-body-f {
+            width: clamp(22px, 5vw, 30px);
+            height: clamp(40px, 10vw, 60px);
+            border-radius: 12px 12px 14px 14px;
+            background: rgba(220, 180, 210, 0.7);
+            clip-path: polygon(15% 0%, 85% 0%, 100% 60%, 85% 100%, 15% 100%, 0% 60%);
+        }
+
+        .silhouette-1 {
+            left: 28%;
+            transform: translateX(-50%);
+        }
+
+        .silhouette-2 {
+            left: 72%;
+            transform: translateX(-50%);
+        }
+
+        .sil-heart {
+            position: absolute;
+            bottom: calc(18% + clamp(70px, 16vw, 100px));
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 24px;
+            opacity: 0;
+        }
+
+        .petal {
+            position: absolute;
+            font-size: 14px;
+            opacity: 0;
+            animation: petalFall var(--fall-dur, 6s) linear infinite;
+            animation-delay: var(--fall-delay, 0s);
+        }
+
+        @keyframes petalFall {
+            0% {
+                transform: translateY(-20px) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.7;
+            }
+
+            90% {
+                opacity: 0.5;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .human-text {
+            position: absolute;
+            bottom: 8%;
+            left: 0;
+            right: 0;
+            font-family: var(--font-display);
+            font-size: clamp(1rem, 3vw, 2rem);
+            font-style: italic;
+            color: var(--color-text);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(15px);
+            padding: 0 20px;
+        }
+
+        /* -- BUTTERFLIES -- */
+        #scene-butterfly {
+            background: linear-gradient(to bottom, #1a3a2a 0%, #0d1f15 100%);
+        }
+
+        .butterfly-stage {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        .flower {
+            position: absolute;
+            bottom: 0;
+            font-size: clamp(24px, 6vw, 40px);
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .butterfly {
+            position: absolute;
+            font-size: clamp(30px, 8vw, 50px);
+            opacity: 0;
+            filter: drop-shadow(0 0 15px rgba(244, 114, 182, 0.4));
+        }
+
+        .butterfly.flying {
+            animation: butterflyFly 2s ease-in-out infinite;
+        }
+
+        .butterfly-2.flying {
+            animation-delay: 0.5s;
+        }
+
+        @keyframes butterflyFly {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(-3deg) scaleX(1);
+            }
+
+            25% {
+                transform: translateY(-12px) rotate(2deg) scaleX(0.85);
+            }
+
+            50% {
+                transform: translateY(-5px) rotate(-2deg) scaleX(1);
+            }
+
+            75% {
+                transform: translateY(-15px) rotate(3deg) scaleX(0.85);
+            }
+        }
+
+        .butterfly-2 {
+            transform: scaleX(-1);
+        }
+
+        @keyframes butterflyFly2 {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(3deg) scaleX(-1);
+            }
+
+            25% {
+                transform: translateY(-14px) rotate(-2deg) scaleX(-0.85);
+            }
+
+            50% {
+                transform: translateY(-6px) rotate(2deg) scaleX(-1);
+            }
+
+            75% {
+                transform: translateY(-12px) rotate(-3deg) scaleX(-0.85);
+            }
+        }
+
+        .butterfly-1 {
+            top: 35%;
+            left: 20%;
+        }
+
+        .butterfly-2 {
+            top: 40%;
+            right: 20%;
+        }
+
+        .life-text {
+            position: absolute;
+            font-family: var(--font-display);
+            font-size: clamp(1.1rem, 3vw, 2.2rem);
+            color: var(--color-text);
+            text-align: center;
+            max-width: 600px;
+            line-height: 1.6;
+            opacity: 0;
+            transform: translateY(15px);
+            padding: 0 20px;
+        }
+
+        .life-label {
+            position: absolute;
+            top: 15%;
+            left: 0;
+            right: 0;
+            font-family: var(--font-mono);
+            font-size: clamp(0.6rem, 1.5vw, 0.85rem);
+            color: var(--color-text-muted);
+            text-align: center;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            opacity: 0;
+        }
+
+        /* -- KOI FISH -- */
+        #scene-koi {
+            background: linear-gradient(to bottom, #0a1628 0%, #0a0e1a 100%);
+        }
+
+        .koi-stage {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        .water-surface {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(ellipse at 30% 70%, rgba(59, 130, 246, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 50%, rgba(34, 211, 238, 0.06) 0%, transparent 50%);
+        }
+
+        .koi {
+            position: absolute;
+            font-size: clamp(36px, 9vw, 56px);
+            opacity: 0;
+            filter: drop-shadow(0 0 20px rgba(240, 200, 85, 0.3));
+        }
+
+        .koi.swimming {
+            animation: koiSwim 3s ease-in-out infinite;
+        }
+
+        .koi-2.swimming {
+            animation: koiSwim2 3s ease-in-out infinite;
+        }
+
+        @keyframes koiSwim {
+
+            0%,
+            100% {
+                transform: translateX(0) translateY(0) rotate(0deg);
+            }
+
+            25% {
+                transform: translateX(8px) translateY(-5px) rotate(5deg);
+            }
+
+            50% {
+                transform: translateX(0) translateY(-10px) rotate(0deg);
+            }
+
+            75% {
+                transform: translateX(-8px) translateY(-5px) rotate(-5deg);
+            }
+        }
+
+        @keyframes koiSwim2 {
+
+            0%,
+            100% {
+                transform: scaleX(-1) translateX(0) translateY(0) rotate(0deg);
+            }
+
+            25% {
+                transform: scaleX(-1) translateX(-8px) translateY(-6px) rotate(-5deg);
+            }
+
+            50% {
+                transform: scaleX(-1) translateX(0) translateY(-12px) rotate(0deg);
+            }
+
+            75% {
+                transform: scaleX(-1) translateX(8px) translateY(-6px) rotate(5deg);
+            }
+        }
+
+        .koi-1 {
+            top: 45%;
+            left: 30%;
+        }
+
+        .koi-2 {
+            top: 50%;
+            left: 60%;
+            transform: scaleX(-1);
+        }
+
+        .ripple-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            opacity: 0;
+        }
+
+        /* -- BIRDS -- */
+        #scene-birds {
+            background: linear-gradient(to bottom, #2d1b40 0%, #1a0a2e 30%, #0a0a12 100%);
+        }
+
+        .birds-stage {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        .sunset-glow {
+            position: absolute;
+            bottom: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 200px;
+            background: radial-gradient(ellipse, rgba(232, 131, 92, 0.3) 0%, transparent 70%);
+            opacity: 0;
+        }
+
+        .bird {
+            position: absolute;
+            font-size: clamp(28px, 7vw, 44px);
+            opacity: 0;
+        }
+
+        .bird.gliding {
+            animation: birdGlide 2.5s ease-in-out infinite;
+        }
+
+        .bird-2.gliding {
+            animation-delay: 0.8s;
+        }
+
+        @keyframes birdGlide {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            30% {
+                transform: translateY(-18px) rotate(-3deg);
+            }
+
+            60% {
+                transform: translateY(-8px) rotate(2deg);
+            }
+
+            80% {
+                transform: translateY(-14px) rotate(-1deg);
+            }
+        }
+
+        .bird-1 {
+            top: 30%;
+            left: 25%;
+        }
+
+        .bird-2 {
+            top: 35%;
+            left: 45%;
+        }
+
+        .cloud {
+            position: absolute;
+            font-size: clamp(30px, 8vw, 50px);
+            opacity: 0;
+            color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* -- FIREFLIES -- */
+        #scene-firefly {
+            background: linear-gradient(to bottom, #0a1a0a 0%, #050d05 100%);
+        }
+
+        .firefly-stage {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        .tree-silhouette {
+            position: absolute;
+            bottom: 0;
+            font-size: clamp(80px, 20vw, 140px);
+            opacity: 0;
+            filter: brightness(0.3);
+            transform-origin: bottom center;
+            transition: filter 0.5s ease;
+        }
+
+        @keyframes treeShakeLight {
+
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+
+            15% {
+                transform: rotate(-3deg);
+            }
+
+            30% {
+                transform: rotate(2deg);
+            }
+
+            45% {
+                transform: rotate(-2.5deg);
+            }
+
+            60% {
+                transform: rotate(1.5deg);
+            }
+
+            75% {
+                transform: rotate(-1deg);
+            }
+        }
+
+        @keyframes treeShakeViolent {
+
+            0%,
+            100% {
+                transform: rotate(0deg) translateX(0);
+            }
+
+            10% {
+                transform: rotate(-8deg) translateX(-5px);
+            }
+
+            20% {
+                transform: rotate(6deg) translateX(4px);
+            }
+
+            30% {
+                transform: rotate(-10deg) translateX(-8px);
+            }
+
+            40% {
+                transform: rotate(7deg) translateX(6px);
+            }
+
+            50% {
+                transform: rotate(-5deg) translateX(-3px);
+            }
+
+            60% {
+                transform: rotate(9deg) translateX(7px);
+            }
+
+            70% {
+                transform: rotate(-7deg) translateX(-6px);
+            }
+
+            80% {
+                transform: rotate(4deg) translateX(3px);
+            }
+
+            90% {
+                transform: rotate(-6deg) translateX(-4px);
+            }
+        }
+
+        .tree-shaking-light {
+            animation: treeShakeLight 0.6s ease-in-out infinite;
+        }
+
+        .tree-shaking-violent {
+            animation: treeShakeViolent 0.4s ease-in-out infinite;
+            filter: brightness(0.15) !important;
+        }
+
+        .firefly-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .firefly-dot-1 {
+            background: var(--color-gold);
+            box-shadow: 0 0 20px var(--color-gold), 0 0 40px rgba(240, 200, 85, 0.4);
+        }
+
+        .firefly-dot-2 {
+            background: var(--color-pink);
+            box-shadow: 0 0 20px var(--color-pink), 0 0 40px rgba(244, 114, 182, 0.4);
+        }
+
+        .ambient-firefly {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #a3e635;
+            opacity: 0;
+            box-shadow: 0 0 8px #a3e635, 0 0 16px rgba(163, 230, 53, 0.3);
+            animation: fireflyGlow var(--glow-dur, 3s) ease-in-out infinite;
+            animation-delay: var(--glow-delay, 0s);
+        }
+
+        @keyframes fireflyGlow {
+
+            0%,
+            100% {
+                opacity: 0;
+                transform: translate(0, 0);
+            }
+
+            30% {
+                opacity: 0.6;
+            }
+
+            70% {
+                opacity: 0.4;
+            }
+
+            50% {
+                opacity: 0.8;
+                transform: translate(var(--dx, 10px), var(--dy, -10px));
+            }
+        }
+
+        /* -- STARS / COSMOS -- */
+        #scene-cosmos {
+            background: radial-gradient(ellipse at center, #0f0a1e 0%, #050510 100%);
+        }
+
+        .cosmos-stage {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        .cosmos-star {
+            position: absolute;
+            border-radius: 50%;
+            background: white;
+            animation: twinkle var(--tw-dur, 3s) ease-in-out infinite;
+            animation-delay: var(--tw-delay, 0s);
+        }
+
+        @keyframes twinkle {
+
+            0%,
+            100% {
+                opacity: 0.15;
+                transform: scale(0.8);
+            }
+
+            50% {
+                opacity: 0.9;
+                transform: scale(1.2);
+            }
+        }
+
+        .soul-star {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .soul-star-1 {
+            background: var(--color-gold);
+            box-shadow: 0 0 30px var(--color-gold), 0 0 60px rgba(240, 200, 85, 0.4), 0 0 90px rgba(240, 200, 85, 0.2);
+        }
+
+        .soul-star-2 {
+            background: var(--color-pink);
+            box-shadow: 0 0 30px var(--color-pink), 0 0 60px rgba(244, 114, 182, 0.4), 0 0 90px rgba(244, 114, 182, 0.2);
+        }
+
+        .orbit-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            opacity: 0;
+        }
+
+        /* -- FINALE -- */
+        #scene-finale {
+            background: radial-gradient(ellipse at center, #1a0a2e 0%, #0a0a12 80%);
+        }
+
+        .finale-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 0 24px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .finale-title {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: clamp(1.8rem, 6vw, 4.5rem);
+            text-align: center;
+            background: linear-gradient(135deg, var(--color-gold) 0%, var(--color-rose) 40%, var(--color-pink) 70%, var(--color-purple) 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 5s ease-in-out infinite;
+            opacity: 0;
+            transform: scale(0.85);
+        }
+
+        @keyframes gradientShift {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .finale-message {
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: clamp(0.85rem, 2vw, 1.3rem);
+            color: var(--color-text-dim);
+            text-align: center;
+            max-width: 480px;
+            line-height: 1.8;
+            margin-top: 20px;
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        .finale-lifetimes {
+            display: flex;
+            gap: 16px;
+            margin-top: 30px;
+            font-size: clamp(20px, 5vw, 32px);
+            opacity: 0;
+        }
+
+        .finale-lifetimes span {
+            animation: gentleFloat 3s ease-in-out infinite;
+            animation-delay: var(--float-d, 0s);
+        }
+
+        @keyframes gentleFloat {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .credits {
+            margin-top: 40px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--color-text-muted);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            opacity: 0;
+        }
+
+        .replay-btn {
+            margin-top: 24px;
+            padding: 12px 30px;
+            border: 1px solid var(--color-pink);
+            background: transparent;
+            color: var(--color-pink);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.4s var(--ease);
+            opacity: 0;
+            z-index: 10;
+        }
+
+        .replay-btn:hover,
+        .replay-btn:active {
+            background: var(--color-pink);
+            color: #0a0a12;
+            box-shadow: 0 0 25px rgba(244, 114, 182, 0.3);
+        }
+
+        /* ========== ACCENT COLOR FOR PROGRESS ========== */
+        .progress-gold .progress-fill {
+            background: var(--color-gold);
+        }
+
+        .progress-pink .progress-fill {
+            background: var(--color-pink);
+        }
+
+        .progress-green .progress-fill {
+            background: #a3e635;
+        }
+
+        .progress-blue .progress-fill {
+            background: var(--color-cyan);
+        }
+
+        .progress-warm .progress-fill {
+            background: var(--color-warm);
+        }
+
+        .progress-purple .progress-fill {
+            background: var(--color-purple);
+        }
+
+        .progress-rose .progress-fill {
+            background: var(--color-rose);
+        }
+
+        .progress-orange .progress-fill {
+            background: #fb923c;
+        }
+
+        .progress-red .progress-fill {
+            background: #ef4444;
+        }
+
+        .progress-gray .progress-fill {
+            background: #6b7280;
+        }
+
+        /* -- STORM -- */
+        #scene-storm {
+            background: #050510;
+        }
+
+        .storm-stage {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .storm-rain-container {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .storm-drop {
+            position: absolute;
+            width: 2px;
+            background: linear-gradient(to bottom, transparent, rgba(150, 180, 255, 0.5));
+            animation: stormFall var(--fall-dur, 0.5s) linear infinite;
+            animation-delay: var(--delay, 0s);
+        }
+
+        @keyframes stormFall {
+            0% {
+                transform: translateY(-100vh) rotate(15deg);
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(15deg);
+            }
+        }
+
+        .storm-flash {
+            position: absolute;
+            inset: 0;
+            background: white;
+            opacity: 0;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .storm-text {
+            position: relative;
+            z-index: 5;
+            font-family: var(--font-display);
+            font-size: clamp(1.2rem, 3.5vw, 2.5rem);
+            font-weight: 700;
+            text-align: center;
+            max-width: 700px;
+            line-height: 1.6;
+            opacity: 0;
+            transform: translateY(15px);
+            padding: 0 20px;
+        }
+
+        .storm-text .pain {
+            color: #ef4444;
+            text-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+        }
+
+        .storm-soul {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .storm-soul-1 {
+            background: var(--color-gold);
+            box-shadow: 0 0 20px var(--color-gold), 0 0 40px rgba(240, 200, 85, 0.3);
+        }
+
+        .storm-soul-2 {
+            background: var(--color-pink);
+            box-shadow: 0 0 20px var(--color-pink), 0 0 40px rgba(244, 114, 182, 0.3);
+        }
+
+        /* -- SEPARATION / LOSS -- */
+        #scene-loss {
+            background: #050508;
+        }
+
+        .loss-stage {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .loss-soul {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--color-gold);
+            box-shadow: 0 0 15px var(--color-gold), 0 0 30px rgba(240, 200, 85, 0.2);
+            opacity: 0;
+        }
+
+        .loss-text {
+            position: absolute;
+            font-family: var(--font-display);
+            font-size: clamp(1.1rem, 3vw, 2.2rem);
+            color: var(--color-text);
+            text-align: center;
+            max-width: 600px;
+            line-height: 1.6;
+            opacity: 0;
+            transform: translateY(15px);
+            padding: 0 20px;
+        }
+
+        .loss-text .dim {
+            color: var(--color-text-muted);
+        }
+
+        .loss-memory {
+            position: absolute;
+            font-size: clamp(28px, 7vw, 44px);
+            opacity: 0;
+            filter: grayscale(0.5) brightness(0.6);
+        }
+
+        /* -- DUCKS -- */
+        #scene-duck {
+            background: linear-gradient(to bottom, #1a2a1a 0%, #0d1810 100%);
+        }
+
+        .duck-stage {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        .pond-surface {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 45%;
+            background: linear-gradient(to bottom, rgba(59, 130, 246, 0.15) 0%, rgba(30, 64, 120, 0.25) 100%);
+            border-radius: 50% 50% 0 0 / 20% 20% 0 0;
+        }
+
+        .pond-shimmer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 45%;
+            background: repeating-linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.02) 2%, transparent 4%);
+            animation: shimmer 4s linear infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-50%);
+            }
+
+            100% {
+                transform: translateX(0%);
+            }
+        }
+
+        .duck {
+            position: absolute;
+            font-size: clamp(32px, 8vw, 50px);
+            opacity: 0;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+        }
+
+        .duck.bobbing {
+            animation: duckBob 2s ease-in-out infinite;
+        }
+
+        .duck-2.bobbing {
+            animation-delay: 0.6s;
+        }
+
+        @keyframes duckBob {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            30% {
+                transform: translateY(-6px) rotate(-3deg);
+            }
+
+            60% {
+                transform: translateY(-2px) rotate(2deg);
+            }
+        }
+
+        .duck-1 {
+            top: 48%;
+            left: 25%;
+        }
+
+        .duck-2 {
+            top: 50%;
+            right: 25%;
+            transform: scaleX(-1);
+        }
+
+        .lily-pad {
+            position: absolute;
+            opacity: 0;
+            font-size: clamp(20px, 5vw, 34px);
+        }
+
+        .duck-heart {
+            position: absolute;
+            font-size: 18px;
+            opacity: 0;
+        }
+
+        /* -- DRAMATIC EXTRAS -- */
+        .farewell-overlay {
+            position: absolute;
+            inset: 0;
+            background: black;
+            opacity: 0;
+            z-index: 10;
+        }
+
+        .scene-darken {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.8) 100%);
+            opacity: 0;
+            z-index: 2;
+        }
+
+        .dark-water {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0, 0, 20, 0.9) 0%, transparent 60%);
+            opacity: 0;
+            z-index: 3;
+        }
+
+        .farewell-text {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: var(--font-display);
+            font-size: clamp(0.9rem, 2.5vw, 1.6rem);
+            color: var(--color-text-muted);
+            font-style: italic;
+            text-align: center;
+            max-width: 500px;
+            line-height: 1.6;
+            opacity: 0;
+            z-index: 11;
+            padding: 0 20px;
+        }
+
+        .recognition-burst {
+            position: absolute;
+            left: 50%;
+            top: 42%;
+            transform: translate(-50%, -50%);
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(240, 200, 85, 0.8) 0%, rgba(163, 230, 53, 0.4) 40%, transparent 70%);
+            opacity: 0;
+            z-index: 3;
+        }
+
+        .storm-text-3 {
+            position: relative;
+            z-index: 5;
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 900;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.03);
+            opacity: 0;
+            letter-spacing: 4px;
+        }
+
+        /* FLASHBACK + STORM-FIGHT FIREFLY */
+        .false-hope {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #a3e635;
+            opacity: 0;
+            box-shadow: 0 0 10px #a3e635, 0 0 20px rgba(163, 230, 53, 0.3);
+            z-index: 2;
+        }
+
+        .firefly-despair-text {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: var(--font-display);
+            font-size: clamp(0.85rem, 2vw, 1.3rem);
+            color: rgba(255, 255, 255, 0.25);
+            font-style: italic;
+            text-align: center;
+            max-width: 400px;
+            line-height: 1.6;
+            opacity: 0;
+            z-index: 5;
+            bottom: 12%;
+        }
+
+        .flashback-overlay {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .flashback-overlay.fb-human {
+            background: radial-gradient(ellipse at center, rgba(26, 10, 46, 0.97) 0%, #0a0a12 100%);
+        }
+
+        .flashback-overlay.fb-butterfly {
+            background: radial-gradient(ellipse at center, rgba(8, 38, 18, 0.97) 0%, #060d08 100%);
+        }
+
+        .flashback-overlay.fb-koi {
+            background: radial-gradient(ellipse at center, rgba(6, 16, 36, 0.97) 0%, #040810 100%);
+        }
+
+        /* Flashback icon — beautiful CSS art silhouettes */
+        .flashback-icon {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            opacity: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fb-icon-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Human silhouette — two figures with golden glow */
+        .fb-sil-human .fb-icon-inner::before,
+        .fb-sil-human .fb-icon-inner::after {
+            content: '';
+            position: absolute;
+            bottom: 20%;
+            width: 20px;
+            height: 50px;
+            border-radius: 10px 10px 6px 6px;
+            background: rgba(240, 200, 85, 0.6);
+            box-shadow: 0 0 20px rgba(240, 200, 85, 0.4), 0 0 40px rgba(240, 200, 85, 0.15);
+        }
+
+        .fb-sil-human .fb-icon-inner::before {
+            left: 32%;
+        }
+
+        .fb-sil-human .fb-icon-inner::after {
+            right: 32%;
+        }
+
+        .fb-sil-human .fb-head {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: rgba(240, 200, 85, 0.7);
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(240, 200, 85, 0.5);
+        }
+
+        .fb-sil-human .fb-head:nth-child(1) {
+            left: 34%;
+            bottom: 63%;
+        }
+
+        .fb-sil-human .fb-head:nth-child(2) {
+            right: 34%;
+            bottom: 63%;
+        }
+
+        .fb-sil-human .fb-aura {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(240, 200, 85, 0.12) 0%, transparent 70%);
+            animation: fbAuraPulse 2s ease-in-out infinite;
+        }
+
+        /* Butterfly silhouette — wings with emerald glow */
+        .fb-sil-butterfly .fb-icon-inner {
+            filter: drop-shadow(0 0 20px rgba(34, 197, 94, 0.5));
+        }
+
+        .fb-sil-butterfly .fb-wing {
+            position: absolute;
+            width: 36px;
+            height: 28px;
+            border-radius: 50% 50% 50% 0;
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.5) 0%, rgba(16, 185, 129, 0.3) 100%);
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
+        }
+
+        .fb-sil-butterfly .fb-wing:nth-child(1) {
+            transform: rotate(-30deg);
+            left: 15%;
+            top: 25%;
+        }
+
+        .fb-sil-butterfly .fb-wing:nth-child(2) {
+            transform: rotate(30deg) scaleX(-1);
+            right: 15%;
+            top: 25%;
+        }
+
+        .fb-sil-butterfly .fb-wing:nth-child(3) {
+            width: 28px;
+            height: 22px;
+            transform: rotate(20deg);
+            left: 22%;
+            top: 50%;
+            opacity: 0.7;
+        }
+
+        .fb-sil-butterfly .fb-wing:nth-child(4) {
+            width: 28px;
+            height: 22px;
+            transform: rotate(-20deg) scaleX(-1);
+            right: 22%;
+            top: 50%;
+            opacity: 0.7;
+        }
+
+        .fb-sil-butterfly .fb-body {
+            position: absolute;
+            width: 4px;
+            height: 30px;
+            background: rgba(34, 197, 94, 0.6);
+            border-radius: 2px;
+            left: 50%;
+            top: 35%;
+            transform: translateX(-50%);
+        }
+
+        /* Koi silhouette — flowing fish with blue glow */
+        .fb-sil-koi .fb-icon-inner {
+            filter: drop-shadow(0 0 25px rgba(59, 130, 246, 0.5));
+        }
+
+        .fb-sil-koi .fb-fish-body {
+            width: 60px;
+            height: 24px;
+            background: linear-gradient(90deg, rgba(96, 165, 250, 0.5), rgba(59, 130, 246, 0.7), rgba(96, 165, 250, 0.4));
+            border-radius: 60% 30% 30% 60%;
+            position: relative;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .fb-sil-koi .fb-fish-body::after {
+            content: '';
+            position: absolute;
+            right: -15px;
+            top: 0;
+            width: 18px;
+            height: 24px;
+            background: rgba(96, 165, 250, 0.4);
+            clip-path: polygon(0 50%, 100% 0, 100% 100%);
+        }
+
+        .fb-sil-koi .fb-ripple {
+            position: absolute;
+            width: 90px;
+            height: 40px;
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            border-radius: 50%;
+            animation: fbRipple 2.5s ease-out infinite;
+        }
+
+        @keyframes fbAuraPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.6;
+            }
+
+            50% {
+                transform: scale(1.15);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fbRipple {
+            0% {
+                transform: scale(0.8);
+                opacity: 0.4;
+            }
+
+            100% {
+                transform: scale(1.8);
+                opacity: 0;
+            }
+        }
+
+        .flashback-echo {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 18%;
+            font-family: var(--font-display);
+            font-size: clamp(0.85rem, 2.2vw, 1.4rem);
+            color: rgba(255, 255, 255, 0.5);
+            font-style: italic;
+            text-align: center;
+            max-width: 450px;
+            line-height: 1.6;
+            opacity: 0;
+            z-index: 21;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        /* ═════ FIGHT STORM ═════ */
+        .fight-storm-container {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            z-index: 4;
+            overflow: hidden;
+            background: linear-gradient(to left, rgba(0, 0, 0, 0) 0%, rgba(5, 5, 16, 0.3) 100%);
+        }
+
+        .wind-line {
+            position: absolute;
+            height: 0;
+            width: 0;
+            opacity: 0;
+        }
+
+        /* Thick main wind streaks */
+        .wind-line.wind-heavy {
+            height: 3px;
+            background: linear-gradient(to left, transparent 0%, rgba(180, 200, 255, 0.35) 20%, rgba(200, 220, 255, 0.5) 50%, rgba(180, 200, 255, 0.2) 80%, transparent 100%);
+            border-radius: 2px;
+            filter: blur(0.5px);
+        }
+
+        /* Thin fast streaks */
+        .wind-line.wind-thin {
+            height: 1px;
+            background: linear-gradient(to left, transparent 0%, rgba(200, 220, 255, 0.3) 30%, rgba(220, 230, 255, 0.15) 100%);
+        }
+
+        /* Wispy trailing lines */
+        .wind-line.wind-wisp {
+            height: 1px;
+            background: linear-gradient(to left, transparent, rgba(150, 170, 220, 0.12), transparent);
+            filter: blur(1px);
+        }
+
+        /* Storm rain — diagonal, heavy */
+        .fight-rain {
+            position: absolute;
+            width: 2px;
+            height: 0;
+            opacity: 0;
+            transform: rotate(18deg);
+        }
+
+        .fight-rain.rain-heavy {
+            width: 2.5px;
+            background: linear-gradient(to bottom, transparent, rgba(130, 170, 255, 0.5), rgba(100, 150, 240, 0.2));
+        }
+
+        .fight-rain.rain-thin {
+            width: 1px;
+            background: linear-gradient(to bottom, transparent, rgba(140, 175, 230, 0.3));
+        }
+
+        /* Debris particles */
+        .storm-debris {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .storm-debris.debris-leaf {
+            width: 6px;
+            height: 3px;
+            background: rgba(100, 140, 80, 0.4);
+            border-radius: 50% 0 50% 0;
+            transform: rotate(45deg);
+        }
+
+        .storm-debris.debris-dust {
+            width: 3px;
+            height: 3px;
+            background: rgba(180, 170, 150, 0.3);
+        }
+
+        .firefly-dark-overlay {
+            position: absolute;
+            inset: 0;
+            background: black;
+            opacity: 0;
+            z-index: 1;
+        }
+
+        .firefly-white-flash {
+            position: absolute;
+            inset: 0;
+            background: white;
+            opacity: 0;
+            z-index: 19;
+            pointer-events: none;
+        }
+
+        @keyframes heartbeat-pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 15px currentColor;
+            }
+
+            50% {
+                transform: scale(1.4);
+                box-shadow: 0 0 35px currentColor, 0 0 60px currentColor;
+            }
+        }
+
+        .firefly-heartbeat {
+            animation: heartbeat-pulse 0.6s ease-in-out infinite;
+        }
+
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="progress-container"></div>
+    <div class="cinema-bar cinema-bar-top"></div>
+    <div class="cinema-bar cinema-bar-bottom"></div>
+    <div class="vignette"></div>
+    <div class="scene-transition" id="scene-transition"></div>
+    <canvas id="ambient-canvas"></canvas>
+
+    <div class="tap-hint" id="tap-hint">
+        <div class="tap-hint-icon"></div>
+        <span class="tap-hint-text">Chạm để tiếp tục</span>
+    </div>
+
+    <!-- ============ SCENES ============ -->
+
+    <!-- INTRO -->
+    <section id="scene-intro" class="scene active">
+        <div style="text-align:center;padding:0 20px;">
+            <h1 class="intro-title">Lời Hẹn Ước<br>Qua Muôn Kiếp</h1>
+            <p class="intro-subtitle">Một câu chuyện tình yêu vượt thời gian</p>
+        </div>
+    </section>
+
+    <!-- HUMAN PAST -->
+    <section id="scene-human" class="scene">
+        <div class="human-stage">
+            <div class="moon"></div>
+            <div id="petal-container"></div>
+            <div class="silhouette silhouette-1">
+                <div class="sil-head"></div>
+                <div class="sil-body"></div>
+            </div>
+            <div class="silhouette silhouette-2">
+                <div class="sil-head"></div>
+                <div class="sil-body-f"></div>
+            </div>
+            <div class="sil-heart" id="sil-heart">💕</div>
+            <div class="human-text" id="human-text-1">
+                "Dù kiếp sau ta có thành gì..."
+            </div>
+            <div class="human-text" id="human-text-2">
+                "...ta vẫn sẽ tìm về bên nhau."
+            </div>
+            <div class="human-text" id="human-text-3" style="bottom:22%;">
+                "Hẹn kiếp sau nhé..."
+            </div>
+            <div class="farewell-overlay" id="human-farewell"></div>
+            <div class="farewell-text" id="human-farewell-text" style="top:40%;">
+                Đêm đó... là lần cuối cùng họ được bên nhau.
+            </div>
+        </div>
+    </section>
+
+    <!-- BUTTERFLIES -->
+    <section id="scene-butterfly" class="scene">
+        <div class="butterfly-stage">
+            <div class="life-label" id="butterfly-label">Kiếp thứ nhất</div>
+            <div id="flower-container"></div>
+            <div class="butterfly butterfly-1">🦋</div>
+            <div class="butterfly butterfly-2">🦋</div>
+            <div class="life-text" id="butterfly-text" style="bottom:10%;">
+                Họ thành đôi bướm, cùng nhau bay qua<br>
+                <span style="color:var(--color-pink)">vườn hoa mùa xuân</span>
+            </div>
+            <div class="farewell-text" id="butterfly-farewell" style="bottom:10%;">
+                Nhưng mùa xuân ngắn ngủi...<br>
+                <span style="color:rgba(244,114,182,0.4)">một cánh bướm bay đi mãi</span>
+            </div>
+            <div class="scene-darken" id="butterfly-darken"></div>
+        </div>
+    </section>
+
+    <!-- KOI FISH -->
+    <section id="scene-koi" class="scene">
+        <div class="koi-stage">
+            <div class="life-label" id="koi-label">Kiếp thứ hai</div>
+            <div class="water-surface"></div>
+            <div id="ripple-container"></div>
+            <div class="koi koi-1">🐟</div>
+            <div class="koi koi-2">🐠</div>
+            <div class="life-text" id="koi-text" style="bottom:12%;">
+                Thành đôi cá, bơi bên nhau dưới<br>
+                <span style="color:var(--color-cyan)">ánh trăng hồ nước</span>
+            </div>
+            <div class="dark-water" id="dark-water"></div>
+            <div class="farewell-text" id="koi-farewell" style="bottom:12%;">
+                Hồ nước cạn dần...<br>
+                <span style="color:rgba(34,211,238,0.3)">đôi cá lạc nhau trong bóng tối</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- STORM -->
+    <section id="scene-storm" class="scene">
+        <div class="storm-stage">
+            <div id="storm-rain-container" class="storm-rain-container"></div>
+            <div class="storm-flash" id="storm-flash"></div>
+            <div class="storm-soul storm-soul-1" id="storm-soul-1"></div>
+            <div class="storm-soul storm-soul-2" id="storm-soul-2"></div>
+            <div class="storm-text" id="storm-text-1">
+                Nhưng định mệnh<br>không phải lúc nào cũng <span class="pain">nhân từ</span>...
+            </div>
+            <div class="storm-text" id="storm-text-2">
+                Bão tố ập đến,<br><span class="pain">chia cắt</span> đôi đường
+            </div>
+            <div class="storm-text-3" id="storm-text-3">...</div>
+        </div>
+    </section>
+
+    <!-- SEPARATION / LOSS -->
+    <section id="scene-loss" class="scene">
+        <div class="loss-stage">
+            <div class="loss-soul" id="loss-soul"></div>
+            <div class="loss-memory" id="loss-mem-1" style="top:20%;left:15%;">🦋</div>
+            <div class="loss-memory" id="loss-mem-2" style="top:30%;right:20%;">🐟</div>
+            <div class="loss-memory" id="loss-mem-3" style="top:55%;left:60%;">👫</div>
+            <div class="loss-text" id="loss-text-1">
+                Có những kiếp...<br><span class="dim">họ lạc mất nhau</span>
+            </div>
+            <div class="loss-text" id="loss-text-2">
+                Một mình giữa bóng tối mênh mông,<br>tìm kiếm... <span class="dim">nhưng chẳng thấy ai</span>
+            </div>
+            <div class="loss-text" id="loss-text-3">
+                Liệu em còn nhớ ta không...
+            </div>
+            <div class="loss-text" id="loss-text-4">
+                <span style="color:var(--color-text-muted);font-size:0.85em;">...
+                </span>
+            </div>
+            <div class="loss-text" id="loss-text-5">
+                Nhưng trái tim <span style="color:var(--color-gold)">không bao giờ quên</span>.
+            </div>
+        </div>
+    </section>
+
+    <!-- FIREFLIES (FLASHBACK + STORM-FIGHT) -->
+    <section id="scene-firefly" class="scene">
+        <div class="firefly-stage">
+            <div class="life-label" id="firefly-label">Trong bóng tối</div>
+            <div class="tree-silhouette" style="left:5%;">🌳</div>
+            <div class="tree-silhouette" style="right:5%;">🌲</div>
+            <div class="tree-silhouette" style="left:35%;">🌳</div>
+            <div id="ambient-firefly-container"></div>
+            <div class="firefly-dark-overlay" id="firefly-dark"></div>
+            <!-- False hope light -->
+            <div class="false-hope" id="false-hope" style="left:72%;top:35%;"></div>
+            <!-- White flash for memory trigger -->
+            <div class="firefly-white-flash" id="fb-white-flash"></div>
+            <!-- Flashback overlays (full-screen memory panels) -->
+            <div class="flashback-overlay fb-human" id="fb-human">
+                <div class="flashback-icon fb-sil-human" id="fb-icon-human">
+                    <div class="fb-icon-inner">
+                        <div class="fb-head"></div>
+                        <div class="fb-head"></div>
+                        <div class="fb-aura"></div>
+                    </div>
+                </div>
+                <div class="flashback-echo" id="fb-echo-human">"Dù kiếp sau ta có thành gì..."</div>
+            </div>
+            <div class="flashback-overlay fb-butterfly" id="fb-butterfly">
+                <div class="flashback-icon fb-sil-butterfly" id="fb-icon-butterfly">
+                    <div class="fb-icon-inner">
+                        <div class="fb-wing"></div>
+                        <div class="fb-wing"></div>
+                        <div class="fb-wing"></div>
+                        <div class="fb-wing"></div>
+                        <div class="fb-body"></div>
+                    </div>
+                </div>
+                <div class="flashback-echo" id="fb-echo-butterfly">"...cùng nhau bay qua vườn hoa mùa xuân"</div>
+            </div>
+            <div class="flashback-overlay fb-koi" id="fb-koi">
+                <div class="flashback-icon fb-sil-koi" id="fb-icon-koi">
+                    <div class="fb-icon-inner">
+                        <div class="fb-fish-body"></div>
+                        <div class="fb-ripple"></div>
+                    </div>
+                </div>
+                <div class="flashback-echo" id="fb-echo-koi">"...bơi bên nhau dưới ánh trăng"</div>
+            </div>
+            <!-- Fight-storm container -->
+            <div class="fight-storm-container" id="fight-storm"></div>
+            <!-- Main fireflies -->
+            <div class="firefly-dot firefly-dot-1" id="firefly-1"></div>
+            <div class="firefly-dot firefly-dot-2" id="firefly-2"></div>
+            <div class="recognition-burst" id="recognition-burst"></div>
+            <!-- Texts -->
+            <div class="firefly-despair-text" id="firefly-despair">Không phải...</div>
+            <div class="firefly-despair-text" id="firefly-giveup" style="bottom:15%;">
+                Có lẽ... ta sẽ không bao giờ tìm được
+            </div>
+            <div class="life-text" id="firefly-text" style="bottom:8%;">
+                Dù qua bao kiếp lạc nhau,<br>
+                <span style="color:#f0c855">sợi dây vô hình</span> vẫn nối hai trái tim
+            </div>
+        </div>
+    </section>
+
+    <!-- BIRDS (REUNION) -->
+    <section id="scene-birds" class="scene">
+        <div class="birds-stage">
+            <div class="life-label" id="birds-label">Tái ngộ</div>
+            <div class="sunset-glow"></div>
+            <div class="cloud cloud-1" style="top:15%;left:10%;">☁️</div>
+            <div class="cloud cloud-2" style="top:25%;right:15%;">☁️</div>
+            <div class="cloud cloud-3" style="top:10%;right:30%;">☁️</div>
+            <div class="bird bird-1">🕊️</div>
+            <div class="bird bird-2">🕊️</div>
+            <div class="life-text" id="birds-text" style="bottom:12%;">
+                Và rồi, qua bao kiếp tìm kiếm...<br>
+                <span style="color:var(--color-warm)">họ lại tìm thấy nhau</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- DUCKS -->
+    <section id="scene-duck" class="scene">
+        <div class="duck-stage">
+            <div class="life-label" id="duck-label">Bên nhau lần nữa</div>
+            <div class="pond-surface"></div>
+            <div class="pond-shimmer"></div>
+            <div id="lily-container"></div>
+            <div class="duck duck-1">🦆</div>
+            <div class="duck duck-2">🦆</div>
+            <div class="duck-heart" id="duck-heart-1">💖</div>
+            <div class="duck-heart" id="duck-heart-2">💖</div>
+            <div class="life-text" id="duck-text" style="bottom:10%;">
+                Thành đôi vịt, bơi bên nhau trên<br>
+                <span style="color:#fb923c">hồ nước yên bình</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- COSMOS / STARS -->
+    <section id="scene-cosmos" class="scene">
+        <div class="cosmos-stage">
+            <div class="life-label" id="cosmos-label">Muôn kiếp sau</div>
+            <div id="cosmos-star-container"></div>
+            <div class="orbit-ring" id="orbit-ring"
+                style="width:160px;height:160px;left:50%;top:50%;transform:translate(-50%,-50%);"></div>
+            <div class="soul-star soul-star-1" id="soul-1"></div>
+            <div class="soul-star soul-star-2" id="soul-2"></div>
+            <div class="life-text" id="cosmos-text" style="bottom:12%;">
+                Vượt qua bao bão tố, họ thành đôi sao<br>
+                <span style="color:var(--color-gold)">không gì có thể chia lìa nữa</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- FINALE -->
+    <section id="scene-finale" class="scene">
+        <div class="finale-container">
+            <h2 class="finale-title">Dù Là Kiếp Nào<br>Ta Vẫn Tìm Về Nhau</h2>
+            <p class="finale-message">
+                Hôm nay là kỉ niệm của đôi mình<br>
+                Anh gửi Bụi Sao 1000 lời yêu thương<br>
+                từ 1000 kiếp trước của đôi ta<br><br>
+                <span style="font-size:1.3em;color:var(--color-gold);font-style:normal;font-weight:700;">Anh yêu em
+                    ❤️</span>
+            </p>
+            <div class="finale-lifetimes" id="finale-lifetimes">
+                <span style="--float-d:0s">👫</span>
+                <span style="--float-d:0.2s">🦋</span>
+                <span style="--float-d:0.4s">🐟</span>
+                <span style="--float-d:0.6s">🕊️</span>
+                <span style="--float-d:0.8s">🦆</span>
+                <span style="--float-d:1.0s">✨</span>
+                <span style="--float-d:1.2s">⭐</span>
+                <span style="--float-d:1.4s">♾️</span>
+            </div>
+            <div class="credits">MỘT NGÀN KIẾP YÊU THƯƠNG 💫</div>
+            <button class="replay-btn" id="replay-btn">↑ Xem lại từ đầu</button>
+        </div>
+    </section>
+
+    <!-- SOUND TOGGLE -->
+    <button class="sound-toggle muted" id="sound-toggle" title="Bật/tắt âm thanh">🔇</button>
+
+    <script>
+        // ============================================
+        // STORY CONFIG
+        // ============================================
+        const STORY = [
+            // ═══════════════════════════════════════
+            // ACT 1: THE PROMISE
+            // ═══════════════════════════════════════
+            {
+                id: 'scene-intro',
+                bg: '#0a0a12',
+                progressClass: 'progress-gold',
+                steps: [
+                    (tl) => {
+                        tl.to('.intro-title', { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out' })
+                            .to('.intro-subtitle', { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, '-=0.4')
+                            .to('#tap-hint', { opacity: 1, duration: 0.5 }, '-=0.2');
+                    }
+                ]
+            },
+            {
+                id: 'scene-human',
+                bg: '#0a0a12',
+                progressClass: 'progress-gold',
+                steps: [
+                    // Step 1: Moonlit night, silhouettes appear
+                    (tl) => {
+                        tl.to('.moon', { opacity: 1, duration: 1.2, ease: 'power2.out' })
+                            .to('.silhouette-1', { opacity: 1, duration: 0.8, ease: 'power2.out' }, '-=0.6')
+                            .to('.silhouette-2', { opacity: 1, duration: 0.8, ease: 'power2.out' }, '-=0.5')
+                            .to('.petal', { opacity: 1, duration: 0.3, stagger: 0.05 }, '-=0.4');
+                    },
+                    // Step 2: They walk towards each other
+                    (tl) => {
+                        tl.to('.silhouette-1', { left: '38%', duration: 1.2, ease: 'power2.inOut' })
+                            .to('.silhouette-2', { left: '62%', duration: 1.2, ease: 'power2.inOut' }, '<')
+                            .to('#human-text-1', { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, '-=0.4');
+                    },
+                    // Step 3: The vow + heart
+                    (tl) => {
+                        tl.to('#human-text-1', { opacity: 0, y: -10, duration: 0.4 })
+                            .to('.silhouette-1', { left: '42%', duration: 0.8, ease: 'power2.inOut' })
+                            .to('.silhouette-2', { left: '58%', duration: 0.8, ease: 'power2.inOut' }, '<')
+                            .to('#sil-heart', { opacity: 1, y: -15, duration: 0.8, ease: 'power2.out' }, '-=0.3')
+                            .to('#human-text-2', { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, '-=0.4');
+                    },
+                    // Step 4: THE TWIST - farewell
+                    (tl) => {
+                        tl.to('#human-text-2', { opacity: 0, duration: 0.5 })
+                            .to('#sil-heart', { opacity: 0, duration: 0.3 }, '<')
+                            .to('#human-text-3', { opacity: 1, y: 0, duration: 1, ease: 'power2.out' });
+                    },
+                    // Step 5: Darkness falls - they're separated by death
+                    (tl) => {
+                        tl.to('#human-text-3', { opacity: 0, duration: 0.5 })
+                            .to('.moon', { opacity: 0.1, duration: 1.5 }, '-=0.3')
+                            .to('.petal', { opacity: 0, duration: 0.8 }, '<')
+                            .to('.silhouette-1', { opacity: 0, left: '30%', duration: 1.5, ease: 'power2.in' }, '-=0.8')
+                            .to('.silhouette-2', { opacity: 0, left: '70%', duration: 1.5, ease: 'power2.in' }, '<')
+                            .to('#human-farewell', { opacity: 0.85, duration: 1 }, '-=0.5')
+                            .to('#human-farewell-text', { opacity: 1, duration: 1.2, ease: 'power2.out' }, '-=0.3');
+                    }
+                ]
+            },
+            // ═══════════════════════════════════════
+            // ACT 2: BITTERSWEET REINCARNATIONS
+            // ═══════════════════════════════════════
+            {
+                id: 'scene-butterfly',
+                bg: '#0d1f15',
+                progressClass: 'progress-pink',
+                steps: [
+                    // Step 1: Garden blooms
+                    (tl) => {
+                        tl.to('#butterfly-label', { opacity: 1, duration: 0.6 })
+                            .to('.flower', { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: 'back.out(1.5)' }, '-=0.2');
+                    },
+                    // Step 2: Butterflies emerge and dance
+                    (tl) => {
+                        tl.to('.butterfly-1', { opacity: 1, duration: 0.6, ease: 'power2.out' })
+                            .to('.butterfly-2', { opacity: 1, duration: 0.6, ease: 'power2.out' }, '-=0.3')
+                            .to('.butterfly-1', { left: '38%', top: '32%', duration: 1.2, ease: 'power1.inOut' }, '-=0.2')
+                            .to('.butterfly-2', { right: '28%', top: '33%', duration: 1.2, ease: 'power1.inOut' }, '<')
+                            .to('#butterfly-text', {
+                                opacity: 1, y: 0, duration: 0.8, ease: 'power2.out',
+                                onStart: () => { document.querySelectorAll('.butterfly').forEach(b => b.classList.add('flying')); }
+                            }, '-=0.4');
+                    },
+                    // Step 3: LOSS - one butterfly fades
+                    (tl) => {
+                        tl.to('#butterfly-text', { opacity: 0, duration: 0.5 })
+                            .to('#butterfly-darken', { opacity: 1, duration: 1.5, ease: 'power2.in' })
+                            .to('.butterfly-2', {
+                                opacity: 0, top: '20%', right: '10%', duration: 2, ease: 'power2.in',
+                                onStart: () => { document.querySelector('.butterfly-2').classList.remove('flying'); }
+                            }, '-=1')
+                            .to('#butterfly-farewell', { opacity: 1, duration: 1, ease: 'power2.out' }, '-=0.5');
+                    }
+                ]
+            },
+            {
+                id: 'scene-koi',
+                bg: '#0a0e1a',
+                progressClass: 'progress-blue',
+                steps: [
+                    // Step 1: Peaceful pond
+                    (tl) => {
+                        tl.to('#koi-label', { opacity: 1, duration: 0.6 });
+                        document.querySelectorAll('.ripple-ring').forEach((r, i) => {
+                            tl.to(r, { opacity: 0.3, scale: 1.5, duration: 1.5, ease: 'power1.out' }, i * 0.3);
+                            tl.to(r, { opacity: 0, duration: 0.8 }, i * 0.3 + 1);
+                        });
+                    },
+                    // Step 2: Koi swim together
+                    (tl) => {
+                        tl.to('.koi-1', { opacity: 1, duration: 0.6 })
+                            .to('.koi-2', { opacity: 1, duration: 0.6 }, '-=0.3')
+                            .to('.koi-1', { left: '42%', top: '42%', duration: 1.5, ease: 'power1.inOut' })
+                            .to('.koi-2', { left: '52%', top: '48%', duration: 1.5, ease: 'power1.inOut' }, '<')
+                            .to('#koi-text', {
+                                opacity: 1, y: 0, duration: 0.8, ease: 'power2.out',
+                                onStart: () => { document.querySelectorAll('.koi').forEach(k => k.classList.add('swimming')); }
+                            }, '-=0.5');
+                    },
+                    // Step 3: LOSS - water darkens, one fish disappears
+                    (tl) => {
+                        tl.to('#koi-text', { opacity: 0, duration: 0.5 })
+                            .to('#dark-water', { opacity: 1, duration: 2, ease: 'power2.in' })
+                            .to('.koi-2', {
+                                opacity: 0, top: '65%', duration: 1.5, ease: 'power2.in',
+                                onStart: () => { document.querySelector('.koi-2').classList.remove('swimming'); }
+                            }, '-=1.5')
+                            .to('.koi-1', { opacity: 0.3, duration: 1 }, '-=0.5')
+                            .to('#koi-farewell', { opacity: 1, duration: 1, ease: 'power2.out' }, '-=0.3');
+                    }
+                ]
+            },
+            // ═══════════════════════════════════════
+            // ACT 3: THE STORM — CLIMAX
+            // ═══════════════════════════════════════
+            {
+                id: 'scene-storm',
+                bg: '#050510',
+                progressClass: 'progress-red',
+                steps: [
+                    // Step 1: Rain starts, two souls huddled together
+                    (tl) => {
+                        const cx = window.innerWidth / 2;
+                        const cy = window.innerHeight / 2;
+                        gsap.set('#storm-soul-1', { left: cx - 30, top: cy });
+                        gsap.set('#storm-soul-2', { left: cx + 30, top: cy });
+                        tl.to('.storm-drop', { opacity: 1, duration: 0.3, stagger: 0.01 })
+                            .to('#storm-soul-1', { opacity: 1, duration: 0.5 }, '-=0.2')
+                            .to('#storm-soul-2', { opacity: 1, duration: 0.5 }, '-=0.3')
+                            .to('#storm-text-1', { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, '-=0.2');
+                    },
+                    // Step 2: LIGHTNING — souls torn apart violently
+                    (tl) => {
+                        tl.to('#storm-text-1', { opacity: 0, y: -10, duration: 0.3 })
+                            // First lightning + THUNDER SOUND
+                            .to('#storm-flash', { opacity: 0.7, duration: 0.05, onStart: () => AudioEngine.playThunder(0.7) })
+                            .to('#storm-flash', { opacity: 0, duration: 0.08 })
+                            .to('.storm-stage', { x: -10, duration: 0.04 }, '<')
+                            .to('.storm-stage', { x: 8, duration: 0.04 })
+                            .to('.storm-stage', { x: 0, duration: 0.06 })
+                            // Souls pushed apart!
+                            .to('#storm-text-2', { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' })
+                            .to('#storm-soul-1', { left: '8%', top: '25%', opacity: 0.4, duration: 1.5, ease: 'power2.in' })
+                            .to('#storm-soul-2', { left: '88%', top: '72%', opacity: 0.4, duration: 1.5, ease: 'power2.in' }, '<');
+                    },
+                    // Step 3: Final devastating flash — everything goes dark
+                    (tl) => {
+                        tl.to('#storm-text-2', { opacity: 0, duration: 0.3 })
+                            // Violent flash sequence + MASSIVE THUNDER
+                            .to('#storm-flash', { opacity: 0.95, duration: 0.04, onStart: () => AudioEngine.playThunder(1.0) })
+                            .to('.storm-stage', { x: -15, rotation: -1, duration: 0.04 }, '<')
+                            .to('#storm-flash', { opacity: 0, duration: 0.06 })
+                            .to('.storm-stage', { x: 12, rotation: 0.8, duration: 0.04 })
+                            .to('#storm-flash', { opacity: 0.6, duration: 0.03, onStart: () => AudioEngine.playThunder(0.5) })
+                            .to('#storm-flash', { opacity: 0, duration: 0.1 })
+                            .to('.storm-stage', { x: 0, rotation: 0, duration: 0.1 })
+                            // Souls vanish
+                            .to('#storm-soul-1', { opacity: 0, duration: 0.4 })
+                            .to('#storm-soul-2', { opacity: 0, duration: 0.4 }, '<')
+                            // Eerie silence
+                            .to('.storm-drop', { opacity: 0, duration: 0.8 })
+                            .to('#storm-text-3', { opacity: 1, duration: 1.5, ease: 'power2.out' }, '-=0.3');
+                    }
+                ]
+            },
+            // ═══════════════════════════════════════
+            // ACT 4: THE LOSS — EMOTIONAL CORE
+            // ═══════════════════════════════════════
+            {
+                id: 'scene-loss',
+                bg: '#050508',
+                progressClass: 'progress-gray',
+                steps: [
+                    // Step 1: A single dim soul, wandering aimlessly
+                    (tl) => {
+                        const cx = window.innerWidth / 2;
+                        const cy = window.innerHeight / 2;
+                        gsap.set('#loss-soul', { left: cx - 120, top: cy });
+                        tl.to('#loss-soul', { opacity: 0.4, duration: 1.5, ease: 'power2.out' })
+                            .to('#loss-soul', { left: cx - 40, top: cy - 40, duration: 2.5, ease: 'power1.inOut' })
+                            .to('#loss-text-1', { opacity: 1, y: 0, duration: 1, ease: 'power2.out' }, '-=1.5');
+                    },
+                    // Step 2: Fading memories appear and dissolve
+                    (tl) => {
+                        const cx = window.innerWidth / 2;
+                        const cy = window.innerHeight / 2;
+                        tl.to('#loss-text-1', { opacity: 0, y: -10, duration: 0.5 })
+                            .to('#loss-soul', { left: cx + 30, top: cy + 20, duration: 2, ease: 'power1.inOut' })
+                            // Ghost memories briefly appear
+                            .to('#loss-mem-1', { opacity: 0.4, duration: 0.8 }, '-=1.5')
+                            .to('#loss-mem-2', { opacity: 0.4, duration: 0.8 }, '-=0.5')
+                            .to('#loss-mem-3', { opacity: 0.3, duration: 0.8 }, '-=0.5')
+                            // They fade like dying embers
+                            .to('.loss-memory', {
+                                opacity: 0, scale: 0.3, filter: 'grayscale(1) brightness(0.2)',
+                                duration: 1.5, ease: 'power2.in'
+                            }, '+=0.3')
+                            .to('#loss-text-2', { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, '-=0.5');
+                    },
+                    // Step 3: Desperate question
+                    (tl) => {
+                        tl.to('#loss-text-2', { opacity: 0, y: -10, duration: 0.5 })
+                            .to('#loss-soul', { opacity: 0.25, duration: 1.5, ease: 'power2.in' })
+                            .to('#loss-text-3', { opacity: 1, y: 0, duration: 1.2, ease: 'power2.out' }, '-=0.8');
+                    },
+                    // Step 4: Almost giving up — soul dims to near nothing
+                    (tl) => {
+                        tl.to('#loss-text-3', { opacity: 0, y: -10, duration: 0.5 })
+                            .to('#loss-soul', { opacity: 0.08, duration: 2, ease: 'power2.in' })
+                            .to('#loss-text-4', { opacity: 1, y: 0, duration: 1.5, ease: 'power2.out' }, '-=1');
+                    },
+                    // Step 5: BUT THE HEART REMEMBERS — soul pulses back
+                    (tl) => {
+                        tl.to('#loss-text-4', { opacity: 0, duration: 0.5 })
+                            // The soul FIGHTS back — it REFUSES to die
+                            .to('#loss-soul', { opacity: 0.15, duration: 0.3 })
+                            .to('#loss-soul', { opacity: 0.05, duration: 0.3 })
+                            .to('#loss-soul', { opacity: 0.3, duration: 0.3 })
+                            .to('#loss-soul', {
+                                opacity: 0.8, duration: 1,
+                                boxShadow: '0 0 40px #f0c855, 0 0 80px rgba(240,200,85,0.5)',
+                                ease: 'power2.out'
+                            })
+                            .to('#loss-text-5', { opacity: 1, y: 0, duration: 1, ease: 'power2.out' }, '-=0.5');
+                    }
+                ]
+            },
+            // ═══════════════════════════════════════
+            // ACT 5: THE SEARCH — TURNING POINT
+            // ═══════════════════════════════════════
+            {
+                id: 'scene-firefly',
+                bg: '#050d05',
+                progressClass: 'progress-green',
+                steps: [
+                    // ─── Step 1: Dark forest — ONE lonely firefly ───
+                    (tl) => {
+                        gsap.set('#firefly-1', {
+                            left: '15%', top: '55%', opacity: 0,
+                            background: 'radial-gradient(circle, #a3e635 30%, transparent 70%)',
+                            boxShadow: '0 0 15px #a3e635, 0 0 30px rgba(163,230,53,0.5)'
+                        });
+                        tl.to('#firefly-label', { opacity: 1, duration: 0.6 })
+                            .to('.tree-silhouette', { opacity: 1, duration: 1, stagger: 0.2 }, '-=0.3')
+                            .to('#firefly-1', { opacity: 1, duration: 1.2 }, '-=0.3');
+                    },
+
+                    // ─── Step 2: Searching desperately ───
+                    (tl) => {
+                        tl.to('#firefly-1', { left: '25%', top: '38%', duration: 1.5, ease: 'power1.inOut' })
+                            .to('#firefly-1', { left: '50%', top: '48%', duration: 1.8, ease: 'power1.inOut' })
+                            .to('#firefly-1', { left: '60%', top: '35%', duration: 1.5, ease: 'power1.inOut' });
+                    },
+
+                    // ─── Step 3: FALSE HOPE ───
+                    (tl) => {
+                        tl.to('#false-hope', { opacity: 0.8, duration: 0.8, ease: 'power2.out' })
+                            .to('#firefly-1', { left: '68%', top: '36%', duration: 0.6, ease: 'power3.in' })
+                            .to('#false-hope', { opacity: 0, scale: 0.2, duration: 0.8, ease: 'power2.in' }, '-=0.1')
+                            .to('#firefly-despair', { opacity: 1, duration: 0.8, ease: 'power2.out' }, '-=0.3');
+                    },
+
+                    // ─── Step 4: DESPAIR — almost gives up ───
+                    (tl) => {
+                        tl.to('#firefly-despair', { opacity: 0, duration: 0.4 })
+                            .to('#firefly-dark', { opacity: 0.5, duration: 1.5, ease: 'power2.in' })
+                            .to('#firefly-1', {
+                                opacity: 0.15, duration: 1.5, ease: 'power2.in',
+                                boxShadow: '0 0 3px rgba(163,230,53,0.2)'
+                            })
+                            .to('#firefly-1', { opacity: 0.05, duration: 1, ease: 'power2.in' })
+                            .to('#firefly-giveup', { opacity: 1, duration: 1, ease: 'power2.out' }, '-=0.8');
+                    },
+
+                    // ─── Step 5: FLASHBACK — ký ức ùa về như lũ ───
+                    (tl) => {
+                        tl.to('#firefly-giveup', { opacity: 0, duration: 0.3 });
+
+                        // ── Flash 1: ÁNH TRẮNG → Hồi ức người ──
+                        tl.to('#fb-white-flash', { opacity: 1, duration: 0.08 })
+                            .to('#fb-white-flash', { opacity: 0, duration: 0.15 })
+                            .to('#fb-human', { opacity: 1, duration: 0.2 })
+                            .to('#fb-icon-human', { opacity: 0.85, scale: 1.08, duration: 0.6, ease: 'power2.out' })
+                            .to('#fb-echo-human', { opacity: 1, duration: 0.7 }, '-=0.35')
+                            .to({}, { duration: 0.9 })
+                            .to('#fb-human', { opacity: 0, duration: 0.25 })
+                            .to('#fb-icon-human', { opacity: 0, duration: 0.15 }, '<')
+                            .to('#fb-echo-human', { opacity: 0, duration: 0.15 }, '<');
+
+                        // ── Flash 2: Hồi ức bướm (nhanh hơn) ──
+                        tl.to('#fb-white-flash', { opacity: 1, duration: 0.06 })
+                            .to('#fb-white-flash', { opacity: 0, duration: 0.12 })
+                            .to('#fb-butterfly', { opacity: 1, duration: 0.15 })
+                            .to('#fb-icon-butterfly', { opacity: 0.85, scale: 1.08, duration: 0.45, ease: 'power2.out' })
+                            .to('#fb-echo-butterfly', { opacity: 1, duration: 0.45 }, '-=0.2')
+                            .to({}, { duration: 0.65 })
+                            .to('#fb-butterfly', { opacity: 0, duration: 0.18 })
+                            .to('#fb-icon-butterfly', { opacity: 0, duration: 0.12 }, '<')
+                            .to('#fb-echo-butterfly', { opacity: 0, duration: 0.12 }, '<');
+
+                        // ── Flash 3: Hồi ức cá (nhanh nhất) ──
+                        tl.to('#fb-white-flash', { opacity: 1, duration: 0.05 })
+                            .to('#fb-white-flash', { opacity: 0, duration: 0.1 })
+                            .to('#fb-koi', { opacity: 1, duration: 0.12 })
+                            .to('#fb-icon-koi', { opacity: 0.85, scale: 1.08, duration: 0.35, ease: 'power2.out' })
+                            .to('#fb-echo-koi', { opacity: 1, duration: 0.4 }, '-=0.15')
+                            .to({}, { duration: 0.55 })
+                            .to('#fb-koi', { opacity: 0, duration: 0.15 })
+                            .to('#fb-icon-koi', { opacity: 0, duration: 0.1 }, '<')
+                            .to('#fb-echo-koi', { opacity: 0, duration: 0.1 }, '<');
+
+                        // Sau flashback — đom đóm NHỚ LẠI → chuyển thành VÀNG RỰC
+                        tl.to('#firefly-dark', { opacity: 0.3, duration: 0.4 })
+                            .to('#firefly-1', {
+                                opacity: 0.9, duration: 0.9,
+                                boxShadow: '0 0 30px #f0c855, 0 0 60px rgba(240,200,85,0.6)',
+                                background: 'radial-gradient(circle, #f0c855 30%, transparent 70%)',
+                                ease: 'power2.out'
+                            });
+                    },
+
+                    // ─── Step 6: FIGHTING THROUGH THE STORM ───
+                    (tl) => {
+                        // Generate realistic storm elements
+                        const stormEl = document.getElementById('fight-storm');
+                        stormEl.innerHTML = '';
+                        // Heavy wind streaks
+                        for (let i = 0; i < 8; i++) {
+                            const wl = document.createElement('div');
+                            wl.className = 'wind-line wind-heavy';
+                            wl.style.top = (5 + Math.random() * 85) + '%';
+                            wl.style.right = '0';
+                            stormEl.appendChild(wl);
+                        }
+                        // Thin fast streaks
+                        for (let i = 0; i < 15; i++) {
+                            const wl = document.createElement('div');
+                            wl.className = 'wind-line wind-thin';
+                            wl.style.top = (Math.random() * 95) + '%';
+                            wl.style.right = '0';
+                            stormEl.appendChild(wl);
+                        }
+                        // Wispy trailing lines
+                        for (let i = 0; i < 10; i++) {
+                            const wl = document.createElement('div');
+                            wl.className = 'wind-line wind-wisp';
+                            wl.style.top = (Math.random() * 100) + '%';
+                            wl.style.right = '0';
+                            stormEl.appendChild(wl);
+                        }
+                        // Heavy rain
+                        for (let i = 0; i < 25; i++) {
+                            const rd = document.createElement('div');
+                            rd.className = 'fight-rain rain-heavy';
+                            rd.style.left = Math.random() * 100 + '%';
+                            rd.style.top = '-30px';
+                            rd.style.height = (15 + Math.random() * 25) + 'px';
+                            stormEl.appendChild(rd);
+                        }
+                        // Thin rain
+                        for (let i = 0; i < 35; i++) {
+                            const rd = document.createElement('div');
+                            rd.className = 'fight-rain rain-thin';
+                            rd.style.left = Math.random() * 100 + '%';
+                            rd.style.top = '-20px';
+                            rd.style.height = (10 + Math.random() * 18) + 'px';
+                            stormEl.appendChild(rd);
+                        }
+                        // Debris
+                        for (let i = 0; i < 8; i++) {
+                            const db = document.createElement('div');
+                            db.className = 'storm-debris ' + (Math.random() > 0.5 ? 'debris-leaf' : 'debris-dust');
+                            db.style.top = (20 + Math.random() * 60) + '%';
+                            db.style.right = '-10px';
+                            stormEl.appendChild(db);
+                        }
+
+                        // ── STORM APPEARS ──
+                        // Trees start shaking!
+                        document.querySelectorAll('.tree-silhouette').forEach(t => {
+                            t.classList.add('tree-shaking-light');
+                        });
+
+                        tl.to('#fight-storm', { opacity: 1, duration: 0.5 })
+                            // Wave 1: Wind SLAMS from right
+                            .to('.wind-heavy', {
+                                width: '110%', opacity: 0.7, duration: 0.35,
+                                stagger: { each: 0.04, from: 'random' }, ease: 'power3.in'
+                            })
+                            .to('.wind-thin', {
+                                width: '130%', opacity: 0.5, duration: 0.25,
+                                stagger: { each: 0.02, from: 'random' }, ease: 'power2.in'
+                            }, '-=0.2')
+                            .to('.wind-wisp', {
+                                width: '90%', opacity: 0.3, duration: 0.5,
+                                stagger: { each: 0.04, from: 'random' }
+                            }, '-=0.3')
+                            // Wind streaks fly past
+                            .to('.wind-heavy', {
+                                opacity: 0, x: -400, duration: 0.5,
+                                stagger: { each: 0.03, from: 'random' }
+                            })
+                            .to('.wind-thin', { opacity: 0, x: -500, duration: 0.4, stagger: 0.02 }, '-=0.4')
+                            .to('.wind-wisp', { opacity: 0, x: -200, duration: 0.6, stagger: 0.03 }, '-=0.5')
+                            // Rain HAMMERS down diagonally
+                            .to('.rain-heavy', {
+                                opacity: 0.7, top: '120%', duration: 0.8,
+                                stagger: { each: 0.02, from: 'random' }, ease: 'none'
+                            }, '-=0.8')
+                            .to('.rain-thin', {
+                                opacity: 0.4, top: '120%', duration: 0.7,
+                                stagger: { each: 0.015, from: 'random' }, ease: 'none'
+                            }, '-=0.7')
+                            // Debris flies across
+                            .to('.storm-debris', {
+                                opacity: 0.7, x: -(window.innerWidth + 50), rotation: 720,
+                                duration: 1.2, stagger: 0.08, ease: 'power1.in'
+                            }, '-=1')
+                            // Ambient fireflies blown away chaotically!
+                            .to('.ambient-firefly', {
+                                x: () => -(window.innerWidth * (0.4 + Math.random() * 0.5)),
+                                y: () => (Math.random() - 0.5) * 200,
+                                rotation: () => (Math.random() - 0.5) * 360,
+                                opacity: 0, duration: 1.2,
+                                stagger: { each: 0.03, from: 'random' }, ease: 'power2.in'
+                            }, '-=1.2')
+                            .call(() => {
+                                // Spawn extra blown fireflies for dramatic effect
+                                const stormEl = document.getElementById('fight-storm');
+                                for (let i = 0; i < 15; i++) {
+                                    const bf = document.createElement('div');
+                                    bf.className = 'ambient-firefly storm-blown-firefly';
+                                    bf.style.cssText = `
+                                        position:absolute;
+                                        right:-5px;
+                                        top:${10 + Math.random() * 80}%;
+                                        opacity:0.6;
+                                        width:${3 + Math.random() * 4}px;
+                                        height:${3 + Math.random() * 4}px;
+                                    `;
+                                    stormEl.appendChild(bf);
+                                }
+                                gsap.to('.storm-blown-firefly', {
+                                    x: () => -(window.innerWidth + 30),
+                                    y: () => (Math.random() - 0.5) * 150,
+                                    rotation: () => Math.random() * 540,
+                                    opacity: 0, duration: 1 + Math.random() * 0.8,
+                                    stagger: { each: 0.06, from: 'random' },
+                                    ease: 'power1.in'
+                                });
+                            })
+                            // Firefly PUSHED BACK hard
+                            .to('#firefly-1', { left: '20%', duration: 0.7, ease: 'power3.in' }, '-=1.2')
+                            // Struggles forward...
+                            .to('#firefly-1', {
+                                left: '38%', duration: 1.5, ease: 'power1.out',
+                                opacity: 1,
+                                boxShadow: '0 0 35px #f0c855, 0 0 60px rgba(240,200,85,0.6)'
+                            })
+                            // Wave 2: STRONGER wind! Reset positions
+                            .call(() => {
+                                // Trees shake VIOLENTLY now!
+                                document.querySelectorAll('.tree-silhouette').forEach(t => {
+                                    t.classList.remove('tree-shaking-light');
+                                    t.classList.add('tree-shaking-violent');
+                                });
+                            })
+                            .to('.wind-heavy', { x: 0, width: 0, opacity: 0, duration: 0.01 })
+                            .to('.wind-thin', { x: 0, width: 0, opacity: 0, duration: 0.01 }, '<')
+                            .to('.wind-heavy', {
+                                width: '140%', opacity: 0.9, duration: 0.25,
+                                stagger: { each: 0.02, from: 'random' }, ease: 'power4.in'
+                            })
+                            .to('.wind-thin', {
+                                width: '160%', opacity: 0.6, duration: 0.2,
+                                stagger: { each: 0.015, from: 'random' }
+                            }, '-=0.15')
+                            .to('.wind-heavy', {
+                                opacity: 0, x: -500, duration: 0.4,
+                                stagger: 0.02
+                            })
+                            .to('.wind-thin', { opacity: 0, x: -600, duration: 0.35, stagger: 0.015 }, '-=0.3')
+                            // THROWN BACK violently
+                            .to('#firefly-1', { left: '15%', duration: 0.4, ease: 'power4.in' }, '-=0.5')
+                            // ── REFUSES TO GIVE UP — BURNS BRIGHTER ──
+                            .to('#firefly-1', {
+                                left: '55%', duration: 2, ease: 'power2.out',
+                                boxShadow: '0 0 50px #f0c855, 0 0 80px rgba(240,200,85,0.7), 0 0 120px rgba(240,200,85,0.3)'
+                            });
+                    },
+
+                    // ─── Step 7: BREAKS THROUGH — finds the other light ───
+                    (tl) => {
+                        // Storm dissolves — trees calm down
+                        document.querySelectorAll('.tree-silhouette').forEach(t => {
+                            t.classList.remove('tree-shaking-light', 'tree-shaking-violent');
+                        });
+                        tl.to('#fight-storm', { opacity: 0, duration: 0.8, ease: 'power2.out' })
+                            // Trees settle back
+                            .to('.tree-silhouette', {
+                                rotation: 0, x: 0, filter: 'brightness(0.3)',
+                                duration: 1, ease: 'power2.out'
+                            }, '<')
+                            // Ambient fireflies drift back gently
+                            .to('.ambient-firefly', {
+                                x: 0, opacity: 1, duration: 2,
+                                stagger: { each: 0.08, from: 'random' }, ease: 'power1.out'
+                            }, '-=0.5')
+                            .to('#firefly-dark', { opacity: 0.1, duration: 0.8 }, '<')
+                            .to('#firefly-1', { left: '65%', top: '45%', duration: 0.6, ease: 'power2.out' });
+                        // On the other side — a faint glow!
+                        gsap.set('#firefly-2', { left: '82%', top: '42%' });
+                        tl.to('#firefly-2', {
+                            opacity: 0.2, duration: 1.2,
+                            boxShadow: '0 0 15px #f0c855, 0 0 30px rgba(240,200,85,0.3)',
+                            background: 'radial-gradient(circle, #f0c855 30%, transparent 70%)',
+                            ease: 'power2.out'
+                        })
+                            // Recognition pulses
+                            .to('#firefly-2', { opacity: 0.6, duration: 0.3 })
+                            .to('#firefly-2', { opacity: 0.2, duration: 0.2 })
+                            .to('#firefly-2', { opacity: 0.8, duration: 0.3 })
+                            // Heartbeat sync
+                            .to('#firefly-1', {
+                                opacity: 1, duration: 0.2,
+                                onStart: () => {
+                                    document.getElementById('firefly-1').classList.add('firefly-heartbeat');
+                                    AudioEngine.playHeartbeat();
+                                }
+                            })
+                            .to('#firefly-2', {
+                                opacity: 1, duration: 0.2,
+                                onStart: () => document.getElementById('firefly-2').classList.add('firefly-heartbeat')
+                            }, '-=0.15')
+                            .to({}, { duration: 1 }); // audience holds breath
+                    },
+
+                    // ─── Step 8: THE RUSH — TOGETHER AT LAST ───
+                    (tl) => {
+                        tl.call(() => {
+                            document.getElementById('firefly-1').classList.remove('firefly-heartbeat');
+                            document.getElementById('firefly-2').classList.remove('firefly-heartbeat');
+                        })
+                            .to('#firefly-1', { left: '47%', top: '43%', duration: 0.4, ease: 'power4.in' })
+                            .to('#firefly-2', { left: '49%', top: '43%', duration: 0.4, ease: 'power4.in' }, '<')
+                            // MASSIVE GOLDEN BURST
+                            .to('#recognition-burst', {
+                                opacity: 1, width: 400, height: 400, duration: 0.3, ease: 'power2.out'
+                            })
+                            .to('#firefly-dark', { opacity: 0, duration: 0.3 }, '<')
+                            .to('#recognition-burst', {
+                                width: 700, height: 700, opacity: 0, duration: 1.5, ease: 'power2.out'
+                            })
+                            .to('.ambient-firefly', { opacity: 1, duration: 0.3, stagger: 0.02 }, '-=1.2')
+                            .to('#firefly-1', {
+                                background: 'radial-gradient(circle, #a3e635 30%, transparent 70%)',
+                                boxShadow: '0 0 15px #a3e635, 0 0 30px rgba(163,230,53,0.5)',
+                                duration: 0.5
+                            }, '-=0.8')
+                            .to('#firefly-2', {
+                                background: 'radial-gradient(circle, #86efac 30%, transparent 70%)',
+                                boxShadow: '0 0 15px #86efac, 0 0 30px rgba(134,239,172,0.5)',
+                                duration: 0.5
+                            }, '<')
+                            .to('#firefly-text', { opacity: 1, y: 0, duration: 1, ease: 'power2.out' }, '-=0.3');
+                    }
+                ]
+            },
+            // ═══════════════════════════════════════
+            // ACT 6: REUNION — RESOLUTION
+            // ═══════════════════════════════════════
+            {
+                id: 'scene-birds',
+                bg: '#1a0a2e',
+                progressClass: 'progress-warm',
+                steps: [
+                    // Step 1: Dawn breaks (sunrise, not sunset!)
+                    (tl) => {
+                        tl.to('#birds-label', { opacity: 1, duration: 0.6 })
+                            .to('.sunset-glow', { opacity: 1, duration: 1.5 }, '-=0.3')
+                            .to('.cloud', { opacity: 1, duration: 0.6, stagger: 0.2 }, '-=0.8');
+                    },
+                    // Step 2: Two birds soar together
+                    (tl) => {
+                        tl.to('.bird-1', { opacity: 1, duration: 0.5 })
+                            .to('.bird-2', { opacity: 1, duration: 0.5 }, '-=0.3')
+                            .to('.bird-1', { left: '40%', top: '28%', duration: 1.5, ease: 'power1.inOut' })
+                            .to('.bird-2', { left: '48%', top: '30%', duration: 1.5, ease: 'power1.inOut' }, '<')
+                            .to('.cloud-1', { x: -80, duration: 2, ease: 'none' }, '<')
+                            .to('.cloud-2', { x: 60, duration: 2, ease: 'none' }, '<')
+                            .to('#birds-text', {
+                                opacity: 1, y: 0, duration: 0.8, ease: 'power2.out',
+                                onStart: () => { document.querySelectorAll('.bird').forEach(b => b.classList.add('gliding')); }
+                            }, '-=0.5');
+                    }
+                ]
+            },
+            {
+                id: 'scene-duck',
+                bg: '#0d1810',
+                progressClass: 'progress-orange',
+                steps: [
+                    // Step 1: Serene pond — peace after the storm
+                    (tl) => {
+                        tl.to('#duck-label', { opacity: 1, duration: 0.6 })
+                            .to('.lily-pad', { opacity: 1, duration: 0.4, stagger: 0.1, ease: 'back.out(1.5)' }, '-=0.2');
+                    },
+                    // Step 2: Ducks swim together + hearts
+                    (tl) => {
+                        tl.to('.duck-1', { opacity: 1, duration: 0.6 })
+                            .to('.duck-2', { opacity: 1, duration: 0.6 }, '-=0.3')
+                            .to('.duck-1', { left: '40%', duration: 1.5, ease: 'power1.inOut' })
+                            .to('.duck-2', { right: '38%', duration: 1.5, ease: 'power1.inOut' }, '<')
+                            .to('#duck-text', {
+                                opacity: 1, y: 0, duration: 0.8, ease: 'power2.out',
+                                onStart: () => { document.querySelectorAll('.duck').forEach(d => d.classList.add('bobbing')); }
+                            }, '-=0.5')
+                            .set('#duck-heart-1', { left: '45%', top: '46%' })
+                            .set('#duck-heart-2', { left: '52%', top: '48%' })
+                            .to('#duck-heart-1', { opacity: 1, y: -30, duration: 1, ease: 'power1.out' }, '-=0.3')
+                            .to('#duck-heart-2', { opacity: 1, y: -25, duration: 1, ease: 'power1.out' }, '-=0.8')
+                            .to('.duck-heart', { opacity: 0, y: -50, duration: 0.5 });
+                    }
+                ]
+            },
+            // ═══════════════════════════════════════
+            // ACT 7: ETERNITY — EPILOGUE
+            // ═══════════════════════════════════════
+            {
+                id: 'scene-cosmos',
+                bg: '#050510',
+                progressClass: 'progress-purple',
+                steps: [
+                    // Step 1: Stars fill the sky
+                    (tl) => {
+                        tl.to('#cosmos-label', { opacity: 1, duration: 0.6 })
+                            .to('.cosmos-star', { opacity: 1, duration: 0.2, stagger: 0.02 }, '-=0.3');
+                    },
+                    // Step 2: Soul stars orbit — inseparable
+                    (tl) => {
+                        const cx = window.innerWidth / 2;
+                        const cy = window.innerHeight / 2;
+                        gsap.set('#soul-1', { left: cx - 80, top: cy });
+                        gsap.set('#soul-2', { left: cx + 80, top: cy });
+
+                        tl.to('#orbit-ring', { opacity: 1, duration: 0.8 })
+                            .to('#soul-1', { opacity: 1, duration: 0.8 }, '-=0.5')
+                            .to('#soul-2', { opacity: 1, duration: 0.8 }, '-=0.5');
+
+                        const orbitDur = 4;
+                        tl.to('#soul-1', {
+                            motionPath: {
+                                path: [{ x: 0, y: 0 }, { x: -60, y: -50 }, { x: 0, y: -80 }, { x: 60, y: -50 }, { x: 0, y: 0 }],
+                                curviness: 1.5
+                            }, duration: orbitDur, ease: 'none', repeat: 0
+                        }, '-=0.2');
+                        tl.to('#soul-2', {
+                            motionPath: {
+                                path: [{ x: 0, y: 0 }, { x: 60, y: 50 }, { x: 0, y: 80 }, { x: -60, y: 50 }, { x: 0, y: 0 }],
+                                curviness: 1.5
+                            }, duration: orbitDur, ease: 'none', repeat: 0
+                        }, '<');
+                        tl.to('#cosmos-text', { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, '-=1');
+                    }
+                ]
+            },
+            {
+                id: 'scene-finale',
+                bg: '#0a0510',
+                progressClass: 'progress-rose',
+                steps: [
+                    (tl) => {
+                        tl.to('.finale-title', { opacity: 1, scale: 1, duration: 1.2, ease: 'power3.out' })
+                            .to('.finale-message', { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, '-=0.4')
+                            .to('#finale-lifetimes', { opacity: 1, duration: 0.8 }, '-=0.3');
+                    },
+                    (tl) => {
+                        tl.to('.credits', { opacity: 1, duration: 0.5 })
+                            .to('.replay-btn', { opacity: 1, duration: 0.5 }, '-=0.2');
+                    }
+                ]
+            }
+        ];
+
+        // ============================================
+        // ENGINE STATE
+        // ============================================
+        let currentScene = 0;
+        let currentStep = 0;
+        let isAnimating = false;
+        let activeTimeline = null;
+
+        // ============================================
+        // PROGRESS
+        // ============================================
+        const progressContainer = document.getElementById('progress-container');
+        STORY.forEach((scene, i) => {
+            const seg = document.createElement('div');
+            seg.className = `progress-segment ${scene.progressClass}`;
+            seg.innerHTML = '<div class="progress-fill"></div>';
+            seg.dataset.scene = i;
+            progressContainer.appendChild(seg);
+        });
+
+        function updateProgress() {
+            document.querySelectorAll('.progress-segment').forEach((seg, i) => {
+                seg.classList.remove('completed', 'active');
+                const fill = seg.querySelector('.progress-fill');
+                if (i < currentScene) {
+                    seg.classList.add('completed');
+                    fill.style.width = '100%';
+                } else if (i === currentScene) {
+                    seg.classList.add('active');
+                    const total = STORY[currentScene].steps.length;
+                    fill.style.width = `${((currentStep + 1) / total) * 100}%`;
+                } else {
+                    fill.style.width = '0%';
+                }
+            });
+        }
+
+        // ============================================
+        // SCENE TRANSITIONS
+        // ============================================
+        function showScene(sceneIndex, animate = true) {
+            const scenes = document.querySelectorAll('.scene');
+            const target = STORY[sceneIndex];
+
+            // Set mood audio for this scene
+            AudioEngine.setMoodForScene(target.id);
+
+            if (animate) {
+                const tr = document.getElementById('scene-transition');
+                gsap.to(tr, {
+                    opacity: 1, duration: 0.4, ease: 'power2.in',
+                    onComplete: () => {
+                        scenes.forEach(s => s.classList.remove('active'));
+                        document.getElementById(target.id).classList.add('active');
+                        gsap.set('body', { backgroundColor: target.bg });
+                        gsap.to(tr, {
+                            opacity: 0, duration: 0.4, ease: 'power2.out',
+                            onComplete: () => playStep()
+                        });
+                    }
+                });
+            } else {
+                scenes.forEach(s => s.classList.remove('active'));
+                document.getElementById(target.id).classList.add('active');
+                gsap.set('body', { backgroundColor: target.bg });
+                playStep();
+            }
+        }
+
+        // ============================================
+        // PLAY STEP
+        // ============================================
+        function playStep() {
+            if (currentScene >= STORY.length) return;
+            const scene = STORY[currentScene];
+            if (currentStep >= scene.steps.length) return;
+
+            isAnimating = true;
+            gsap.to('#tap-hint', { opacity: 0, duration: 0.15 });
+
+            activeTimeline = gsap.timeline({
+                onComplete: () => {
+                    isAnimating = false;
+                    activeTimeline = null;
+                    const isLast = currentScene === STORY.length - 1 &&
+                        currentStep >= STORY[currentScene].steps.length - 1;
+                    if (!isLast) {
+                        gsap.to('#tap-hint', { opacity: 1, duration: 0.4, delay: 0.3 });
+                    }
+                    updateProgress();
+                }
+            });
+            scene.steps[currentStep](activeTimeline);
+            updateProgress();
+        }
+
+        // ============================================
+        // ADVANCE
+        // ============================================
+        function advanceStory() {
+            if (isAnimating && activeTimeline) {
+                activeTimeline.progress(1);
+                return;
+            }
+            currentStep++;
+            const scene = STORY[currentScene];
+            if (currentStep < scene.steps.length) {
+                playStep();
+            } else {
+                currentScene++;
+                currentStep = 0;
+                if (currentScene < STORY.length) {
+                    showScene(currentScene);
+                }
+            }
+        }
+
+        // ============================================
+        // RIPPLE
+        // ============================================
+        function createRipple(x, y) {
+            const r = document.createElement('div');
+            r.className = 'tap-ripple';
+            r.style.cssText = `width:180px;height:180px;left:${x - 90}px;top:${y - 90}px;`;
+            document.body.appendChild(r);
+            gsap.fromTo(r, { scale: 0, opacity: 0.45 }, { scale: 2.5, opacity: 0, duration: 0.55, ease: 'power2.out', onComplete: () => r.remove() });
+        }
+
+        // ============================================
+        // EVENTS
+        // ============================================
+        document.body.addEventListener('click', e => {
+            if (e.target.closest('.replay-btn')) return;
+            createRipple(e.clientX, e.clientY);
+            advanceStory();
+        });
+        document.body.addEventListener('touchstart', e => {
+            if (e.target.closest('.replay-btn')) return;
+            const t = e.touches[0];
+            createRipple(t.clientX, t.clientY);
+        }, { passive: true });
+        document.addEventListener('keydown', e => {
+            if ([' ', 'Enter', 'ArrowRight', 'ArrowDown'].includes(e.key)) {
+                e.preventDefault(); advanceStory();
+            }
+        });
+
+        // Replay
+        document.getElementById('replay-btn').addEventListener('click', e => {
+            e.stopPropagation();
+            resetAll();
+            currentScene = 0; currentStep = 0;
+            showScene(0);
+            updateProgress();
+        });
+
+        // ============================================
+        // RESET
+        // ============================================
+        function resetAll() {
+            gsap.killTweensOf('*');
+            // Intro
+            gsap.set('.intro-title', { opacity: 0, y: 25 });
+            gsap.set('.intro-subtitle', { opacity: 0, y: 15 });
+            // Human
+            gsap.set('.moon', { opacity: 0 });
+            gsap.set('.silhouette-1', { opacity: 0, left: '28%' });
+            gsap.set('.silhouette-2', { opacity: 0, left: '72%' });
+            gsap.set('#sil-heart', { opacity: 0, y: 0 });
+            gsap.set('.petal', { opacity: 0 });
+            gsap.set('.human-text', { opacity: 0, y: 15 });
+            gsap.set('#human-farewell', { opacity: 0 });
+            gsap.set('#human-farewell-text', { opacity: 0 });
+            // Butterfly
+            gsap.set('#butterfly-label', { opacity: 0 });
+            gsap.set('.flower', { opacity: 0, y: 20 });
+            gsap.set('.butterfly-1', { opacity: 0, left: '20%', top: '35%' });
+            gsap.set('.butterfly-2', { opacity: 0, right: '20%', top: '40%' });
+            gsap.set('#butterfly-text', { opacity: 0, y: 15 });
+            gsap.set('#butterfly-farewell', { opacity: 0 });
+            gsap.set('#butterfly-darken', { opacity: 0 });
+            document.querySelectorAll('.butterfly').forEach(b => b.classList.remove('flying'));
+            // Koi
+            gsap.set('#koi-label', { opacity: 0 });
+            gsap.set('.koi-1', { opacity: 0, left: '30%', top: '45%', rotation: 0 });
+            gsap.set('.koi-2', { opacity: 0, left: '60%', top: '50%', rotation: 0 });
+            gsap.set('.ripple-ring', { opacity: 0, scale: 0.5 });
+            gsap.set('#koi-text', { opacity: 0, y: 15 });
+            gsap.set('#dark-water', { opacity: 0 });
+            gsap.set('#koi-farewell', { opacity: 0 });
+            document.querySelectorAll('.koi').forEach(k => k.classList.remove('swimming'));
+            // Storm
+            gsap.set('.storm-drop', { opacity: 0 });
+            gsap.set('#storm-flash', { opacity: 0 });
+            gsap.set('.storm-soul', { opacity: 0 });
+            gsap.set('.storm-text', { opacity: 0, y: 15 });
+            gsap.set('#storm-text-3', { opacity: 0 });
+            gsap.set('.storm-stage', { x: 0, rotation: 0 });
+            // Loss
+            gsap.set('#loss-soul', { opacity: 0, boxShadow: '0 0 15px #f0c855, 0 0 30px rgba(240,200,85,0.2)' });
+            gsap.set('.loss-text', { opacity: 0, y: 15 });
+            gsap.set('.loss-memory', { opacity: 0, scale: 1, filter: 'grayscale(0.5) brightness(0.6)' });
+            // Firefly
+            gsap.set('#firefly-label', { opacity: 0 });
+            gsap.set('.tree-silhouette', { opacity: 0, rotation: 0, x: 0 });
+            document.querySelectorAll('.tree-silhouette').forEach(t => {
+                t.classList.remove('tree-shaking-light', 'tree-shaking-violent');
+            });
+            gsap.set('.ambient-firefly', { opacity: 0, x: 0 });
+            gsap.set('#firefly-1', {
+                opacity: 0, left: '15%', top: '55%',
+                background: 'radial-gradient(circle, #a3e635 30%, transparent 70%)',
+                boxShadow: '0 0 15px #a3e635, 0 0 30px rgba(163,230,53,0.5)'
+            });
+            gsap.set('#firefly-2', {
+                opacity: 0, left: '82%', top: '42%',
+                background: 'radial-gradient(circle, #86efac 30%, transparent 70%)',
+                boxShadow: '0 0 15px #86efac, 0 0 30px rgba(134,239,172,0.5)'
+            });
+            gsap.set('#recognition-burst', { opacity: 0, width: 0, height: 0 });
+            gsap.set('#firefly-text', { opacity: 0, y: 15 });
+            gsap.set('#false-hope', { opacity: 0, scale: 1 });
+            gsap.set('#firefly-dark', { opacity: 0 });
+            gsap.set('#firefly-despair', { opacity: 0 });
+            gsap.set('#firefly-giveup', { opacity: 0 });
+            // Flashback overlays
+            gsap.set(['#fb-human', '#fb-butterfly', '#fb-koi'], { opacity: 0 });
+            gsap.set(['#fb-icon-human', '#fb-icon-butterfly', '#fb-icon-koi'], { opacity: 0, scale: 1 });
+            gsap.set(['#fb-echo-human', '#fb-echo-butterfly', '#fb-echo-koi'], { opacity: 0 });
+            gsap.set('#fb-white-flash', { opacity: 0 });
+            // Fight-storm
+            gsap.set('#fight-storm', { opacity: 0 });
+            document.getElementById('fight-storm').innerHTML = '';
+            document.querySelectorAll('.firefly-dot').forEach(f => f.classList.remove('firefly-heartbeat'));
+            // Birds
+            gsap.set('#birds-label', { opacity: 0 });
+            gsap.set('.sunset-glow', { opacity: 0 });
+            gsap.set('.cloud', { opacity: 0, x: 0 });
+            gsap.set('.bird-1', { opacity: 0, left: '25%', top: '30%' });
+            gsap.set('.bird-2', { opacity: 0, left: '45%', top: '35%' });
+            gsap.set('#birds-text', { opacity: 0, y: 15 });
+            document.querySelectorAll('.bird').forEach(b => b.classList.remove('gliding'));
+            // Duck
+            gsap.set('#duck-label', { opacity: 0 });
+            gsap.set('.lily-pad', { opacity: 0 });
+            gsap.set('.duck-1', { opacity: 0, left: '25%' });
+            gsap.set('.duck-2', { opacity: 0, right: '25%' });
+            gsap.set('.duck-heart', { opacity: 0, y: 0 });
+            gsap.set('#duck-text', { opacity: 0, y: 15 });
+            document.querySelectorAll('.duck').forEach(d => d.classList.remove('bobbing'));
+            // Cosmos
+            gsap.set('#cosmos-label', { opacity: 0 });
+            gsap.set('.cosmos-star', { opacity: 0 });
+            gsap.set('#orbit-ring', { opacity: 0 });
+            gsap.set('#soul-1', { opacity: 0 });
+            gsap.set('#soul-2', { opacity: 0 });
+            gsap.set('#cosmos-text', { opacity: 0, y: 15 });
+            // Finale
+            gsap.set('.finale-title', { opacity: 0, scale: 0.85 });
+            gsap.set('.finale-message', { opacity: 0, y: 12 });
+            gsap.set('#finale-lifetimes', { opacity: 0 });
+            gsap.set('.credits', { opacity: 0 });
+            gsap.set('.replay-btn', { opacity: 0 });
+            gsap.set('#tap-hint', { opacity: 0 });
+        }
+
+        // ============================================
+        // GENERATE DECORATIVE ELEMENTS
+        // ============================================
+
+        // Petals for Human scene
+        const petalContainer = document.getElementById('petal-container');
+        const petalEmojis = ['🌸', '🩷', '💮', '✿'];
+        for (let i = 0; i < 18; i++) {
+            const p = document.createElement('div');
+            p.className = 'petal';
+            p.textContent = petalEmojis[i % petalEmojis.length];
+            p.style.left = `${Math.random() * 100}%`;
+            p.style.top = `${-5 - Math.random() * 10}%`;
+            p.style.setProperty('--fall-dur', `${5 + Math.random() * 4}s`);
+            p.style.setProperty('--fall-delay', `${Math.random() * 5}s`);
+            petalContainer.appendChild(p);
+        }
+
+        // Flowers for Butterfly scene
+        const flowerContainer = document.getElementById('flower-container');
+        const flowerEmojis = ['🌷', '🌹', '🌺', '🌻', '🌼', '💐', '🌸'];
+        for (let i = 0; i < 12; i++) {
+            const f = document.createElement('div');
+            f.className = 'flower';
+            f.textContent = flowerEmojis[i % flowerEmojis.length];
+            f.style.left = `${5 + (i / 12) * 90}%`;
+            f.style.bottom = `${Math.random() * 5}%`;
+            flowerContainer.appendChild(f);
+        }
+
+        // Rain for Storm scene
+        const rainContainer = document.getElementById('storm-rain-container');
+        for (let i = 0; i < 60; i++) {
+            const d = document.createElement('div');
+            d.className = 'storm-drop';
+            d.style.left = `${Math.random() * 100}%`;
+            d.style.height = `${15 + Math.random() * 25}px`;
+            d.style.opacity = '0';
+            d.style.setProperty('--fall-dur', `${0.3 + Math.random() * 0.4}s`);
+            d.style.setProperty('--delay', `${Math.random() * 0.5}s`);
+            rainContainer.appendChild(d);
+        }
+
+        // Ripples for Koi scene
+        const rippleContainer = document.getElementById('ripple-container');
+        for (let i = 0; i < 5; i++) {
+            const r = document.createElement('div');
+            r.className = 'ripple-ring';
+            r.style.width = `${60 + i * 30}px`;
+            r.style.height = `${60 + i * 30}px`;
+            r.style.left = `${35 + Math.random() * 30}%`;
+            r.style.top = `${30 + Math.random() * 30}%`;
+            r.style.transform = 'translate(-50%,-50%) scale(0.5)';
+            rippleContainer.appendChild(r);
+        }
+
+        // Lily pads for Duck scene
+        const lilyContainer = document.getElementById('lily-container');
+        const lilyEmojis = ['🍃', '🌿', '🪷', '🍀'];
+        for (let i = 0; i < 8; i++) {
+            const l = document.createElement('div');
+            l.className = 'lily-pad';
+            l.textContent = lilyEmojis[i % lilyEmojis.length];
+            l.style.left = `${8 + (i / 8) * 84}%`;
+            l.style.bottom = `${5 + Math.random() * 35}%`;
+            lilyContainer.appendChild(l);
+        }
+
+        // Ambient fireflies
+        const ambientContainer = document.getElementById('ambient-firefly-container');
+        for (let i = 0; i < 25; i++) {
+            const f = document.createElement('div');
+            f.className = 'ambient-firefly';
+            f.style.left = `${Math.random() * 100}%`;
+            f.style.top = `${20 + Math.random() * 60}%`;
+            f.style.setProperty('--glow-dur', `${2 + Math.random() * 3}s`);
+            f.style.setProperty('--glow-delay', `${Math.random() * 4}s`);
+            f.style.setProperty('--dx', `${(Math.random() - 0.5) * 20}px`);
+            f.style.setProperty('--dy', `${(Math.random() - 0.5) * 20}px`);
+            ambientContainer.appendChild(f);
+        }
+
+        // Cosmos stars
+        const cosmosContainer = document.getElementById('cosmos-star-container');
+        for (let i = 0; i < 80; i++) {
+            const s = document.createElement('div');
+            s.className = 'cosmos-star';
+            s.style.left = `${Math.random() * 100}%`;
+            s.style.top = `${Math.random() * 100}%`;
+            const size = Math.random() * 2 + 0.5;
+            s.style.width = `${size}px`;
+            s.style.height = `${size}px`;
+            s.style.setProperty('--tw-dur', `${2 + Math.random() * 3}s`);
+            s.style.setProperty('--tw-delay', `${Math.random() * 3}s`);
+            s.style.opacity = '0';
+            cosmosContainer.appendChild(s);
+        }
+
+        // ============================================
+        // AMBIENT CANVAS (subtle particles)
+        // ============================================
+        const canvas = document.getElementById('ambient-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.2 + 0.3;
+                this.speedX = (Math.random() - 0.5) * 0.15;
+                this.speedY = (Math.random() - 0.5) * 0.15;
+                this.opacity = Math.random() * 0.15 + 0.03;
+                this.hue = Math.random() * 60 + 330; // pink-gold range
+                this.color = `hsla(${this.hue},70%,70%,${this.opacity})`;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+        }
+
+        const pCount = window.innerWidth <= 768 ? 20 : 40;
+        for (let i = 0; i < pCount; i++) particles.push(new Particle());
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ============================================
+        // AUDIO ENGINE (Web Audio API)
+        // ============================================
+        const AudioEngine = (() => {
+            let audioCtx = null;
+            let isMuted = true;
+            let masterGain = null;
+            let bgMusicGain = null;
+            let sfxGain = null;
+            let ambientGain = null;
+            let rainSource = null;
+            let bgOscillators = [];
+            let initialized = false;
+
+            function init() {
+                if (initialized) return;
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = 0; // start muted
+                masterGain.connect(audioCtx.destination);
+
+                bgMusicGain = audioCtx.createGain();
+                bgMusicGain.gain.value = 0.12;
+                bgMusicGain.connect(masterGain);
+
+                sfxGain = audioCtx.createGain();
+                sfxGain.gain.value = 0.5;
+                sfxGain.connect(masterGain);
+
+                ambientGain = audioCtx.createGain();
+                ambientGain.gain.value = 0.08;
+                ambientGain.connect(masterGain);
+
+                initialized = true;
+            }
+
+            function resume() {
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            }
+
+            // --- THUNDER SFX ---
+            function playThunder(intensity = 1) {
+                if (!initialized || isMuted) return;
+                resume();
+                const now = audioCtx.currentTime;
+
+                // White noise burst for crack
+                const bufferSize = audioCtx.sampleRate * 0.8;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    // Exponential decay with random noise
+                    const t = i / audioCtx.sampleRate;
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-t * 4) * intensity;
+                }
+
+                const noiseSource = audioCtx.createBufferSource();
+                noiseSource.buffer = buffer;
+
+                // Low pass filter for rumble
+                const lpf = audioCtx.createBiquadFilter();
+                lpf.type = 'lowpass';
+                lpf.frequency.setValueAtTime(800, now);
+                lpf.frequency.exponentialRampToValueAtTime(60, now + 0.6);
+                lpf.Q.value = 1.5;
+
+                // High pass noise for initial crack
+                const crackBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.1, audioCtx.sampleRate);
+                const crackData = crackBuffer.getChannelData(0);
+                for (let i = 0; i < crackData.length; i++) {
+                    const t = i / audioCtx.sampleRate;
+                    crackData[i] = (Math.random() * 2 - 1) * Math.exp(-t * 30) * intensity;
+                }
+                const crackSource = audioCtx.createBufferSource();
+                crackSource.buffer = crackBuffer;
+
+                const hpf = audioCtx.createBiquadFilter();
+                hpf.type = 'highpass';
+                hpf.frequency.value = 2000;
+
+                const crackGain = audioCtx.createGain();
+                crackGain.gain.value = 0.7 * intensity;
+
+                crackSource.connect(hpf);
+                hpf.connect(crackGain);
+                crackGain.connect(sfxGain);
+
+                const rumbleGain = audioCtx.createGain();
+                rumbleGain.gain.setValueAtTime(0.6 * intensity, now);
+                rumbleGain.gain.exponentialRampToValueAtTime(0.01, now + 1.5);
+
+                noiseSource.connect(lpf);
+                lpf.connect(rumbleGain);
+                rumbleGain.connect(sfxGain);
+
+                // Sub-bass for impact
+                const subOsc = audioCtx.createOscillator();
+                subOsc.type = 'sine';
+                subOsc.frequency.setValueAtTime(50, now);
+                subOsc.frequency.exponentialRampToValueAtTime(20, now + 0.8);
+                const subGain = audioCtx.createGain();
+                subGain.gain.setValueAtTime(0.3 * intensity, now);
+                subGain.gain.exponentialRampToValueAtTime(0.001, now + 1);
+                subOsc.connect(subGain);
+                subGain.connect(sfxGain);
+
+                crackSource.start(now);
+                noiseSource.start(now + 0.02);
+                subOsc.start(now);
+
+                crackSource.stop(now + 0.1);
+                noiseSource.stop(now + 1.5);
+                subOsc.stop(now + 1);
+            }
+
+            // Rain ambient removed — only SFX and music
+
+            // --- HEARTBEAT ---
+            function playHeartbeat() {
+                if (!initialized || isMuted) return;
+                resume();
+                const now = audioCtx.currentTime;
+                // Double thump pattern
+                for (let beat = 0; beat < 4; beat++) {
+                    const beatTime = now + beat * 0.7;
+                    // First thump
+                    const osc1 = audioCtx.createOscillator();
+                    osc1.type = 'sine';
+                    osc1.frequency.setValueAtTime(60, beatTime);
+                    osc1.frequency.exponentialRampToValueAtTime(30, beatTime + 0.15);
+                    const g1 = audioCtx.createGain();
+                    g1.gain.setValueAtTime(0, beatTime);
+                    g1.gain.linearRampToValueAtTime(0.25, beatTime + 0.02);
+                    g1.gain.exponentialRampToValueAtTime(0.01, beatTime + 0.15);
+                    osc1.connect(g1); g1.connect(sfxGain);
+                    osc1.start(beatTime); osc1.stop(beatTime + 0.2);
+                    // Second thump (softer)
+                    const osc2 = audioCtx.createOscillator();
+                    osc2.type = 'sine';
+                    osc2.frequency.setValueAtTime(55, beatTime + 0.18);
+                    osc2.frequency.exponentialRampToValueAtTime(28, beatTime + 0.33);
+                    const g2 = audioCtx.createGain();
+                    g2.gain.setValueAtTime(0, beatTime + 0.18);
+                    g2.gain.linearRampToValueAtTime(0.15, beatTime + 0.2);
+                    g2.gain.exponentialRampToValueAtTime(0.01, beatTime + 0.35);
+                    osc2.connect(g2); g2.connect(sfxGain);
+                    osc2.start(beatTime + 0.18); osc2.stop(beatTime + 0.4);
+                }
+            }
+
+            // --- WIND HOWL ---
+            function playWind(duration = 3) {
+                if (!initialized || isMuted) return;
+                resume();
+                const now = audioCtx.currentTime;
+                const bufferSize = audioCtx.sampleRate * duration;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+                const windSource = audioCtx.createBufferSource();
+                windSource.buffer = buffer;
+
+                const bpf = audioCtx.createBiquadFilter();
+                bpf.type = 'bandpass';
+                bpf.frequency.setValueAtTime(400, now);
+                bpf.frequency.linearRampToValueAtTime(900, now + duration * 0.4);
+                bpf.frequency.linearRampToValueAtTime(300, now + duration);
+                bpf.Q.value = 2;
+
+                const windGain = audioCtx.createGain();
+                windGain.gain.setValueAtTime(0, now);
+                windGain.gain.linearRampToValueAtTime(0.15, now + 0.5);
+                windGain.gain.linearRampToValueAtTime(0.08, now + duration * 0.7);
+                windGain.gain.linearRampToValueAtTime(0, now + duration);
+
+                windSource.connect(bpf);
+                bpf.connect(windGain);
+                windGain.connect(sfxGain);
+                windSource.start(now);
+                windSource.stop(now + duration);
+            }
+
+            // --- BACKGROUND MUSIC (Cinematic Pad) ---
+            function startBGMusic() {
+                if (!initialized) return;
+                resume();
+                stopBGMusic();
+
+                // Gentle evolving pad — Am chord voicings cycling
+                const chords = [
+                    [220, 261.63, 329.63],    // Am (A3, C4, E4)
+                    [196, 246.94, 293.66],    // G (G3, B3, D4)
+                    [174.61, 220, 261.63],    // F (F3, A3, C4)
+                    [196, 246.94, 329.63],    // Em (G3, B3, E4) 
+                ];
+
+                let chordIndex = 0;
+                const now = audioCtx.currentTime;
+
+                function playChord(startTime) {
+                    const chord = chords[chordIndex % chords.length];
+                    chordIndex++;
+
+                    chord.forEach((freq, i) => {
+                        const osc = audioCtx.createOscillator();
+                        osc.type = 'sine';
+                        osc.frequency.value = freq;
+
+                        // Gentle detune for warmth
+                        const osc2 = audioCtx.createOscillator();
+                        osc2.type = 'sine';
+                        osc2.frequency.value = freq * 1.002;
+
+                        const oscGain = audioCtx.createGain();
+                        oscGain.gain.setValueAtTime(0, startTime);
+                        oscGain.gain.linearRampToValueAtTime(0.06, startTime + 2);
+                        oscGain.gain.linearRampToValueAtTime(0.04, startTime + 6);
+                        oscGain.gain.linearRampToValueAtTime(0, startTime + 8);
+
+                        osc.connect(oscGain);
+                        osc2.connect(oscGain);
+                        oscGain.connect(bgMusicGain);
+
+                        osc.start(startTime);
+                        osc2.start(startTime);
+                        osc.stop(startTime + 8.5);
+                        osc2.stop(startTime + 8.5);
+                        bgOscillators.push(osc, osc2);
+                    });
+                }
+
+                // Play chords in sequence, looping
+                for (let c = 0; c < 20; c++) {
+                    playChord(now + c * 8);
+                }
+            }
+
+            function stopBGMusic() {
+                bgOscillators.forEach(o => { try { o.stop(); } catch (e) { } });
+                bgOscillators = [];
+            }
+
+            // --- SCENE-SPECIFIC MOOD ---
+            function setMoodForScene(sceneId) {
+                if (!initialized) return;
+                if (sceneId === 'scene-storm') {
+                    playWind(8);
+                }
+            }
+
+            // --- TOGGLE ---
+            function toggleMute() {
+                init();
+                resume();
+                isMuted = !isMuted;
+                if (isMuted) {
+                    masterGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+                } else {
+                    masterGain.gain.linearRampToValueAtTime(0.8, audioCtx.currentTime + 0.3);
+                    startBGMusic();
+                }
+                return isMuted;
+            }
+
+            return {
+                init, toggleMute, playThunder, playHeartbeat, playWind,
+                startBGMusic, setMoodForScene,
+                get isMuted() { return isMuted; }
+            };
+        })();
+
+        // Sound toggle button
+        const soundBtn = document.getElementById('sound-toggle');
+        soundBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const muted = AudioEngine.toggleMute();
+            soundBtn.textContent = muted ? '🔇' : '🔊';
+            soundBtn.classList.toggle('muted', muted);
+        });
+
+        // ============================================
+        // START
+        // ============================================
+        window.addEventListener('load', () => {
+            updateProgress();
+            setTimeout(() => playStep(), 500);
+        });
+    </script>
+</body>
+
+</html>
